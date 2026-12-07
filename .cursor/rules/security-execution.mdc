@@ -1,0 +1,14 @@
+---
+description: Security rules for code execution and secrets
+alwaysApply: true
+---
+
+# Security — execution and secrets
+
+- Treat arbitrary user code as hostile.
+- Require sandboxing, CPU/memory/time limits, and output size caps via the execution engine.
+- Restrict sandbox network egress when the engine allows it.
+- Store `JUDGE0_*`, DB, Redis, and OAuth secrets in server env only.
+- Hash or truncate IPs used for anonymous rate limiting; define retention for execution logs.
+- Shared snippet pages: escape/sanitize output to reduce XSS risk.
+- Review Judge0 GPL-3.0 and AdSense UGC policies before distribution / monetization launches.

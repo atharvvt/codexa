@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens as RGB channels so Tailwind opacity modifiers work (bg-surface/80). */
+:root {
+  --bg: 244 245 247;
+  --surface: 255 255 255;
+  --elevated: 248 249 250;
+  --line: 227 229 232;
+  --fg: 21 24 28;
+  --muted: 95 103 115;
+  --accent: 132 204 22;
+  --accent-fg: 11 13 16;
+  --danger: 220 38 38;
+  --success: 22 163 74;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: 9 11 14;
+  --surface: 17 20 24;
+  --elevated: 24 28 34;
+  --line: 35 40 47;
+  --fg: 230 232 235;
+  --muted: 139 147 158;
+  --accent: 197 240 107;
+  --accent-fg: 11 13 16;
+  --danger: 248 113 113;
+  --success: 74 222 128;
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-bg font-sans text-fg;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--line)) transparent;
+}

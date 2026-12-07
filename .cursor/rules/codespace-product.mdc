@@ -1,0 +1,17 @@
+---
+description: CodeSpace product principles and non-negotiables
+alwaysApply: true
+---
+
+# CodeSpace product rules
+
+- Build a **developer playground / workspace**, not a raw compiler catalog.
+- Phase order: compiler → cloud accounts → GitHub workspace → monetization → advanced.
+- **GitHub integration and cloud storage are essential** product pillars.
+- Anonymous users must be able to write and **Run** without signup.
+- Never put ads inside the editor, Run/Save controls, or output panel.
+- Do not implement custom language compilers; use a sandboxed execution engine (Judge0).
+- Browser must never call Judge0 with platform credentials; all execution goes through the backend.
+- Database is PostgreSQL 15 with SQLAlchemy 2 and Alembic. Do not introduce another database.
+- Prefer shipping a thin vertical slice over unfinished mega-features.
+- Keep docs in `docs/` updated when product scope or architecture changes.

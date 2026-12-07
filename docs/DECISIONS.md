@@ -1,0 +1,24 @@
+# Open decisions log
+
+Use this file to record product/architecture choices as you make them.
+
+| Date | Decision | Choice | Notes |
+| ---- | -------- | ------ | ----- |
+| 2026-12-07 | Product name (working) | CodeSpace | Confirm or rename |
+| 2026-12-07 | Cloud + GitHub | Essential | Confirmed by product owner |
+| 2026-12-07 | Database | PostgreSQL 15 | Local Homebrew now; managed Postgres in production |
+| 2026-12-07 | ORM / migrations | SQLAlchemy 2 + Alembic + psycopg 3 | Six MVP tables in Alembic |
+| 2026-12-07 | Auth provider | FastAPI + JWT + Argon2 (`pwdlib`) | Google/GitHub OAuth still later |
+| 2026-12-07 | Object storage | Deferred | Source stays in `project_files` until S3 |
+| 2026-12-07 | Judge0 hosting (Phase 1) | Public CE (`https://ce.judge0.com`) | Swap URL later + `sync_languages` |
+| 2026-12-07 | Anonymous executions | Option A — nullable `user_id` | Guest sessions deferred |
+| 2026-12-07 | Language IDs | Platform `id`/`slug` + mapped `judge0_language_id` | Sync from configured Judge0 `/languages` |
+| 2026-12-07 | Primary audience | Provisional: both students + developers | Confirm |
+| 2026-12-07 | Experience depth | Provisional: start simple → grow to IDE | Confirm |
+| 2026-12-07 | Business model | Provisional: branded commercial (ads + Pro) | Confirm |
+| 2026-12-07 | Frontend architecture | Next.js App Router + `features/*` + `shared/*` | Adapted from Vite feature layout; not Vite |
+| 2026-12-07 | Anonymous compiler route | `/compiler` stays public | `/projects` + `/dashboard` protected |
+| 2026-12-07 | Visual design | IDE-style workspace, dark by default, lime accent | Activity bar, explorer, file tab, input/output side panels, status bar. Simplified from an IDE reference |
+| 2026-12-07 | Theming | App-wide `dark` class + CSS variable tokens (`bg`, `surface`, `elevated`, `line`, `fg`, `muted`, `accent`) | One toggle themes the page and Monaco. Use tokens instead of hard-coded `zinc-*` colors |
+
+Production database host (Neon, RDS, DigitalOcean, or other managed PostgreSQL) is still open. Redis stays out until execution needs a queue. Production Judge0 should be self-hosted or a controlled CE instance — re-run language sync after switching.

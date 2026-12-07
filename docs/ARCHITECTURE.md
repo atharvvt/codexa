@@ -1,0 +1,147 @@
+# CodeSpace — Technical Architecture
+
+## Guiding rule
+
+**Do not build language compilers.** Build a platform that talks to a sandboxed execution engine.
+
+## High-level system
+
+```
+┌─────────────────────────────┐
+│  Frontend (Next.js / React) │
+│  Monaco · Auth UI · Output  │
+└──────────────┬──────────────┘
+               │ HTTPS (session / JWT)
+┌──────────────▼──────────────┐
+│  Backend (Python / FastAPI) │
+│  Auth · Projects · Limits   │
+│  Execution orchestration    │
+└──┬─────────┬─────────┬──────┘
+   │         │         │
+   ▼         ▼         ▼
+   ▼         ▼         ▼
+ PostgreSQL  S3 later   Redis later
+ (local 15)  (files)    (queues)
+               │
+               ▼
+        Judge0 (sandbox)
+               │
+               ▼
+        GitHub API (App / OAuth)
+```
+
+## Recommended stack (planning default)
+
+| Layer | Technology | Notes |
+| ----- | ---------- | ----- |
+| Frontend | Next.js + React + TypeScript | App Router preferred |
+| Editor | Monaco Editor | Editor only — not a compiler |
+| UI | Tailwind CSS + shadcn/ui | Consistent, fast to build |
+| Backend | Python + FastAPI | Execution proxy, projects API |
+| Database | PostgreSQL 15 + SQLAlchemy 2 + Alembic | Local Homebrew now; managed Postgres later |
+| Auth | FastAPI JWT + Argon2 now; GitHub/Google OAuth later | Sessions stay on the API |
+| File storage | PostgreSQL `project_files` now; S3-compatible later | Metadata stays in Postgres |
+| Execution | Judge0 | Self-host or CE API |
+| Cache / queues | Redis later | Not in the MVP; add with async execution |
+| GitHub | GitHub App + OAuth | Least privilege |
+| Hosting | Vercel (frontend) + cloud VM/container (API + Judge0) | Split concerns |
+
+## Run flow (click Run)
+
+1. User writes code in the browser.
+2. Frontend `POST`s `{ language_id, source, stdin }` to FastAPI.
+3. Backend authenticates (optional), validates payload size/language, checks rate limits.
+4. Backend submits job to Judge0 with resource limits.
+5. Backend polls or waits for Judge0 result (with timeout).
+6. Backend stores execution metadata (optional) and returns sanitized result.
+7. Frontend renders stdout, stderr, status, time, memory.
+
+**Hard rule:** Browser never calls Judge0 with platform credentials.
+
+## Security baseline
+
+| Control | Requirement |
+| ------- | ----------- |
+| Sandbox | Isolate all user code in Judge0 (or equivalent) |
+| Resource limits | CPU, memory, wall time, output size |
+| Network | Restrict outbound network from execution sandboxes |
+| Rate limits | Per IP and per user; stricter for anonymous |
+| Auth secrets | Server-only env vars; never `NEXT_PUBLIC_` for Judge0 keys |
+| Content | Sanitize displayed output; consider XSS in shared snippets |
+| Abuse | CAPTCHA / progressive challenges if abuse spikes |
+| License | Review Judge0 GPL-3.0 implications for hosting/modification |
+
+## API surface (initial sketch)
+
+| Method | Path | Purpose |
+| ------ | ---- | ------- |
+| `POST` | `/api/v1/execute` | Submit code for execution |
+| `GET` | `/api/v1/languages` | Supported languages + engine IDs |
+| `GET` | `/api/v1/projects` | List user projects |
+| `POST` | `/api/v1/projects` | Create project |
+| `GET` | `/api/v1/projects/{id}` | Get project + files |
+| `PATCH` | `/api/v1/projects/{id}` | Update metadata / files |
+| `DELETE` | `/api/v1/projects/{id}` | Delete project |
+| `POST` | `/api/v1/snippets/{id}/share` | Create share link |
+| `GET` | `/api/v1/github/repos` | List importable repos (Phase 3) |
+| `POST` | `/api/v1/github/import` | Import repo/files (Phase 3) |
+| `POST` | `/api/v1/github/commit` | Commit & push (Phase 3) |
+
+Exact paths may live under Next.js route handlers that proxy to FastAPI, or FastAPI may be the sole API — decide at scaffolding time.
+
+## Frontend structure (proposed)
+
+```
+frontend/
+  app/                 # Next.js App Router
+  components/
+    editor/            # Monaco wrappers
+    output/            # stdout/stderr panels
+    projects/          # workspace UI
+  lib/
+    api.ts             # typed API client
+    auth.ts
+  styles/
+```
+
+## Backend structure (proposed)
+
+```
+backend/
+  app/
+    main.py
+    api/               # routers
+    core/              # config, security, limits
+    services/
+      judge0.py
+      projects.py
+      github.py
+    models/            # ORM / schemas (after DB choice)
+    schemas/           # Pydantic request/response
+  tests/
+```
+
+## Environment variables (names only)
+
+| Variable | Side | Purpose |
+| -------- | ---- | ------- |
+| `JUDGE0_BASE_URL` | Backend | Execution API base |
+| `JUDGE0_AUTH_TOKEN` | Backend | Judge0 auth if required |
+| `DATABASE_URL` | Backend | After DB choice |
+| `REDIS_URL` | Backend | Cache / limits |
+| `GITHUB_CLIENT_ID` / `SECRET` | Backend | OAuth |
+| `GITHUB_APP_*` | Backend | App integration (Phase 3) |
+| `NEXTAUTH_SECRET` or equivalent | Both | Session |
+| `ADSENSE_CLIENT` | Frontend | Public publisher id only |
+
+## Deployment notes
+
+- Keep Judge0 on infrastructure you control or a trusted CE provider.
+- Frontend can be static/SSR on Vercel; API needs longer request timeouts for compile/run.
+- Consider async job pattern (submit → poll) if synchronous run exceeds gateway timeouts.
+
+## Pending architecture choices
+
+1. Production PostgreSQL host (managed service preferred).
+2. Production Judge0 host (Phase 1 uses public CE; re-run language sync after switching).
+3. Whether Next.js server routes proxy FastAPI or the browser calls FastAPI directly (browser → FastAPI today).

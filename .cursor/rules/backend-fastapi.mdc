@@ -1,0 +1,15 @@
+---
+description: Backend conventions for CodeSpace FastAPI service
+globs: backend/**/*.py
+alwaysApply: false
+---
+
+# Backend conventions
+
+- Stack: FastAPI, SQLAlchemy 2, Alembic, psycopg 3, PostgreSQL 15. Redis is not part of the MVP.
+- Schema changes go through Alembic. Do not create tables on application startup.
+- Passwords use Argon2 via pwdlib. Never store plaintext passwords or raw GitHub tokens.
+- Check project ownership on the server for every private project operation.
+- All user code execution is proxied to Judge0. The browser never receives Judge0 credentials.
+- Keep routers thin. Put project, user, and execution logic in `app/services/`.
+- Source code stays in `project_files.content` until object storage is introduced.

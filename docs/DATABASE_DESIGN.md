@@ -1,0 +1,63 @@
+# CodeSpace — Database Design
+
+**Locked:** PostgreSQL 15. Local Homebrew for development. Managed PostgreSQL for production later. Object storage (S3-compatible) is deferred; source code lives in PostgreSQL for now.
+
+ORM: SQLAlchemy 2. Migrations: Alembic. Driver: psycopg 3. Application role: `compiler_app`. Database name: `compiler_platform`.
+
+## MVP tables
+
+| Table | Purpose |
+| ----- | ------- |
+| `users` | Accounts. Argon2 `password_hash`, nullable for future OAuth-only users |
+| `languages` | Platform `id` + `slug`; `judge0_language_id` is a provider mapping |
+| `projects` | Owner, default language, `private` or `public` |
+| `project_files` | Path and source content. Unique `(project_id, file_path)` |
+| `executions` | Run history + `source_snapshot` JSONB. `user_id` nullable (Option A) |
+
+Later, not created yet: `github_connections`, `subscriptions`, `usage_events`.
+
+## Relationships
+
+- A user owns many projects. Deleting a user cascades projects and files.
+- A project has many files. Deleting a project cascades files.
+- Deleting a project sets `executions.project_id` to null so history can remain.
+- Executions reference a language always; `user_id` may be `NULL` for anonymous runs.
+- Anonymous rate limiting uses hashed `ip_hash` (never store raw IPs).
+
+`users.email` is unique case-insensitively (`lower(email)`).
+
+## Language identity vs Judge0 IDs
+
+- **Platform identity:** `languages.id` and `languages.slug` (stable).
+- **Provider mapping:** `languages.judge0_language_id` + `version` (refreshable).
+
+Whenever `JUDGE0_BASE_URL` changes (CE → self-hosted, etc.):
+
+```bash
+cd backend
+source .venv/bin/activate
+python -m app.scripts.sync_languages
+```
+
+The sync fetches Judge0 `/languages` and remaps active MVP slugs (`python`, `java`, `c`, `cpp`, `javascript`, `go`) by name heuristics. Public `GET /languages` does **not** expose Judge0 IDs.
+
+## Local connection
+
+`DATABASE_URL` in `backend/.env` (not committed):
+
+```
+postgresql+psycopg://compiler_app:<password>@localhost:5432/compiler_platform
+```
+
+```bash
+cd backend
+source .venv/bin/activate
+alembic upgrade head
+python -m app.scripts.sync_languages
+```
+
+## Follow-ups
+
+- Guest sessions if anonymous history across visits is needed later.
+- Retention policy for execution stdout/stderr before production.
+- Encrypt GitHub tokens outside this schema when Phase 3 starts.

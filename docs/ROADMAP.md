@@ -1,0 +1,101 @@
+# CodeSpace — Development Roadmap
+
+Principle: **Launch Phase 1 first.** Use real usage to prioritize later phases.
+
+Detailed status: [`IMPLEMENTATION_STATUS.md`](./IMPLEMENTATION_STATUS.md)  
+Ordered next work: [`NEXT_STEPS.md`](./NEXT_STEPS.md)  
+Frontend layout: [`FRONTEND_STRUCTURE.md`](./FRONTEND_STRUCTURE.md)
+
+---
+
+## Phase 0 — Foundation
+
+**Status: complete (2026-12-07)**
+
+- [x] Product docs (vision, features, architecture, monetization, decisions)
+- [x] Cursor project rules
+- [x] Monorepo: Next.js frontend + FastAPI backend
+- [x] PostgreSQL 15 local DB `compiler_platform` + role `compiler_app`
+- [x] SQLAlchemy 2 models + Alembic migrations (6 MVP tables)
+- [x] Language seed (Judge0 CE ids for 6 languages)
+- [x] User register/login/me (Argon2 + JWT)
+- [x] Project + file CRUD with ownership checks
+- [x] Execution list endpoint (no Judge0 submit yet)
+- [x] Frontend feature-folder structure documented + scaffolded
+
+**Exit criteria met:** Empty frontend runs; health-check API talks to Postgres.
+
+---
+
+## Phase 1 — Working compiler
+
+**Status: complete (2026-12-07)**
+
+Goal: Anyone can open the site and run code without signup.
+
+- [x] Frontend structure + `shared/api` client (Step A)
+- [x] Compiler workspace UI + Monaco (Step B)
+- [x] Judge0 Phase 1 = public CE + language sync CLI
+- [x] Nullable `executions.user_id` (Option A) + `ip_hash`
+- [x] Backend `POST /api/v1/execute` (Step C)
+- [x] Wire Run end-to-end (Step D) — stdin, stdout/stderr, time/memory
+- [x] Dark/light editor theme preference (localStorage)
+- [x] Responsive layout (editor stacks above stdin/output below `lg`)
+
+**Exit criteria (core):** Anonymous Run works via backend → Judge0. Verified with Python `print("hi")`.
+
+---
+
+## Phase 2 — User accounts and cloud
+
+**Status: cloud save complete (2026-12-07); sharing + OAuth remaining**
+
+- [x] Auth UI (login/signup) + AuthProvider + AuthNav
+- [x] My Projects list with rename, visibility toggle, delete
+- [x] Save buffer as project from compiler
+- [x] Auto-save while editing (1s debounce)
+- [x] Continue where you left off / open in compiler (`/compiler/[projectId]`)
+- [ ] Shareable URL
+- [ ] Google/GitHub OAuth (replace or complement email/password)
+
+**Exit criteria:** Logged-in user returns days later and recovers last project.
+
+---
+
+## Phase 3 — GitHub workspace
+
+**Status: not started** (`github_service.py` stub only)
+
+- [ ] Import repositories
+- [ ] Browse repo files
+- [ ] Multi-file editing
+- [ ] Commit + push / create branch
+- [ ] Create repo from project
+- [ ] Download ZIP
+
+---
+
+## Phase 4 — Monetization and growth
+
+**Status: docs only**
+
+- [ ] Non-intrusive AdSense (never in editor / Run / output)
+- [ ] SEO language pages
+- [ ] Usage limits
+- [ ] Pro subscription + `subscriptions` / `usage_events` tables
+
+---
+
+## Phase 5 — Advanced capabilities
+
+AI, live HTML preview, SQL/API playgrounds, collaboration, embed SDK — demand-driven.
+
+---
+
+## Current open decisions
+
+| Decision | Owner |
+| -------- | ----- |
+| Production Judge0 host | You (later; re-sync languages) |
+| Production Postgres host | You (later) |
+| Brand name / audience confirmation | You |

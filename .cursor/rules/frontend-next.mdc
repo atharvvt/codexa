@@ -1,0 +1,17 @@
+---
+description: Frontend conventions for CodeSpace Next.js app
+globs: frontend/**/*.{ts,tsx,js,jsx,css}
+alwaysApply: false
+---
+
+# Frontend conventions
+
+- Stack: Next.js App Router + React + TypeScript + Tailwind + Monaco.
+- Structure: `src/app` = routes/layouts only; `src/features/*` = domain/data/application/ui; `src/shared` = HTTP, dumb UI, env.
+- Import features through `features/<name>/index.ts`. Do not reach into another feature's `data/` or `ui/` internals.
+- HTTP only via `shared/api`. Feature `*Api.ts` modules own endpoint paths.
+- Monaco lives in `features/compiler`. Execution always goes through the backend; never Judge0 from the browser.
+- `/compiler` stays public (anonymous Run). Protect `/dashboard` and `/projects` only.
+- Colors: use theme tokens (`bg-bg`, `bg-surface`, `bg-elevated`, `border-line`, `text-fg`, `text-muted`, `bg-accent`, `text-danger`), never raw palette classes like `zinc-*`. Theme is app-wide via `shared/theme`.
+- No secrets in `NEXT_PUBLIC_*` except public ids (e.g. AdSense later).
+- Keep docs in sync: `docs/FRONTEND_STRUCTURE.md`, `docs/IMPLEMENTATION_STATUS.md`.
