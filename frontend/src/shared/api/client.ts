@@ -1,15 +1,7 @@
 import { env } from "@/shared/config/env";
 import { ApiError } from "@/shared/api/types";
 
-type TokenGetter = () => string | null;
-
-let getAccessToken: TokenGetter = () => null;
-
-/** Called by auth feature to inject the session token without circular imports. */
-export function setAccessTokenGetter(getter: TokenGetter): void {
-  getAccessToken = getter;
-}
-
+/** Session is an httpOnly cookie set by the backend; the browser attaches it via `credentials`. */
 export async function apiRequest<T>(
   path: string,
   init: RequestInit = {},
@@ -19,14 +11,10 @@ export async function apiRequest<T>(
     headers.set("Content-Type", "application/json");
   }
 
-  const token = getAccessToken();
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
-  }
-
   const response = await fetch(`${env.apiBaseUrl}${path}`, {
     ...init,
     headers,
+    credentials: "include",
   });
 
   const text = await response.text();

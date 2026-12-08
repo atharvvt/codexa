@@ -23,10 +23,10 @@ class UserService:
         )
         return self.repo.add(user)
 
-    def login(self, payload: UserLogin) -> str:
+    def login(self, payload: UserLogin) -> tuple[User, str]:
         user = self.repo.get_by_email(payload.email.strip())
         if user is None or not user.is_active or not user.password_hash:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
         if not verify_password(payload.password, user.password_hash):
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
-        return create_access_token(user.id)
+        return user, create_access_token(user.id)

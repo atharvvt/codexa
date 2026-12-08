@@ -88,25 +88,28 @@ Completed:
 
 ---
 
-## Step G — Next up (Phase 2 finish)
+## Step G — Phase 2 finish
 
-1. Share links: read-only public snippet page (escape output; XSS review).
-2. Multi-file projects in the editor (file tree; API already supports files).
-3. Stdin saved with the project (needs a column or file convention).
-4. Move JWT from localStorage to httpOnly cookie.
-5. Browser manual matrix: all 6 languages, mobile layout.
+**Status: done (2026-12-07)**
+
+1. [x] Share links: `/s/[projectId]` read-only public page, Share button (confirm → public → copy link), `POST /projects/{id}/fork` + "Copy to my projects". Everything renders as React text (no `dangerouslySetInnerHTML`).
+2. [x] Multi-file projects: tabs + explorer (add, rename, delete, set entrypoint), per-file auto-save. Run executes the entrypoint only.
+3. [x] Stdin saved with the project (`projects.stdin`, migration `d4a7b2e9c1f3`, debounced PATCH).
+4. [x] JWT moved from localStorage to the httpOnly `codespace_session` cookie; `POST /users/logout`.
+5. [x] Execution log retention: `python -m app.scripts.prune_executions` (24h `ip_hash`, 30-day rows) run by cron.
+6. [x] Manual matrix: 6 languages with stdin, share/fork flow, mobile layout.
 
 ---
 
-## Step H — Later
+## Step H — Next up (Phase 3 and later)
 
 | Order | Work |
 | ----- | ---- |
-| 1 | Execution log retention job |
-| 2 | GitHub OAuth + import/commit (Phase 3) |
+| 1 | GitHub OAuth + import/commit (Phase 3) |
+| 2 | Judge0 multi-file mode (language 89 zip) so imports across files run |
 | 3 | Ads placements outside editor (Phase 4) |
 | 4 | Pro plans / usage_events |
-| 5 | Redis queue if sync Judge0 timeouts become a problem |
+| 5 | Redis queue if sync Judge0 timeouts become a problem (move retention into a worker) |
 | 6 | S3 for large assets |
 
 ---
@@ -120,8 +123,8 @@ A Frontend structure + shared API
       → D Wire Run E2E
         → E Auth pages
           → F Projects dashboard + auto-save      (done)
-            → G Share links, multi-file, cookie auth
-              → H GitHub / ads / Pro
+            → G Share links, multi-file, cookie auth (done)
+              → H GitHub / ads / Pro                 (next)
 ```
 
 ---

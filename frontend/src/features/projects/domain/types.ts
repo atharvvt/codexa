@@ -18,12 +18,13 @@ export type Project = {
   name: string;
   description: string | null;
   visibility: Visibility;
+  stdin: string | null;
   created_at: string;
   updated_at: string;
   files: ProjectFile[];
 };
 
-export type ProjectSummary = Omit<Project, "files">;
+export type ProjectSummary = Omit<Project, "files" | "stdin">;
 
 export type CreateProjectInput = {
   name: string;

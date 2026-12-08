@@ -30,7 +30,7 @@ export function AuthNav() {
   return (
     <div className="flex items-center gap-1">
       <span
-        className="flex h-7 w-7 items-center justify-center rounded-full bg-accent/20 text-xs font-semibold uppercase text-accent"
+        className="hidden h-7 w-7 items-center sm:flex justify-center rounded-full bg-accent/20 text-xs font-semibold uppercase text-accent"
         title={user.email}
       >
         {user.username.slice(0, 2)}
@@ -42,8 +42,7 @@ export function AuthNav() {
         aria-label="Sign out"
         title="Sign out"
         onClick={() => {
-          clearSession();
-          router.push("/compiler");
+          void clearSession().finally(() => router.push("/compiler"));
         }}
       >
         <LogOut className="h-4 w-4" />

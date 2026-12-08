@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authApi } from "@/features/auth/data/authApi";
-import { useLogin } from "@/features/auth/application/useLogin";
+import { useAuth } from "@/features/auth/application/AuthProvider";
 import { PasswordInput } from "@/features/auth/ui/PasswordInput";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
@@ -12,7 +12,7 @@ import { ApiError } from "@/shared/api/types";
 
 export function SignupForm() {
   const router = useRouter();
-  const { login } = useLogin();
+  const { setSession } = useAuth();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,8 +24,12 @@ export function SignupForm() {
     setIsPending(true);
     setError(null);
     try {
-      await authApi.register({ username: username.trim(), email: email.trim(), password });
-      await login({ email: email.trim(), password });
+      const user = await authApi.register({
+        username: username.trim(),
+        email: email.trim(),
+        password,
+      });
+      setSession(user);
       router.push("/projects");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Signup failed");

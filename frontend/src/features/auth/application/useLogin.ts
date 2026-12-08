@@ -15,12 +15,8 @@ export function useLogin() {
     setIsPending(true);
     setError(null);
     try {
-      const token = await authApi.login(credentials);
-      // Token must be stored before /me so the client sends Authorization.
-      const { sessionStorage } = await import("@/features/auth/data/sessionStorage");
-      sessionStorage.saveToken(token.access_token);
-      const user = await authApi.me();
-      setSession(token.access_token, user);
+      const user = await authApi.login(credentials);
+      setSession(user);
       return user;
     } catch (err) {
       const message = err instanceof ApiError ? err.message : "Login failed";

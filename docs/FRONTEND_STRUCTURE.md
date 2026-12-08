@@ -60,8 +60,7 @@ frontend/src/
   features/
     auth/
       domain/types.ts
-      data/authApi.ts
-      data/sessionStorage.ts
+      data/authApi.ts               # register/login/logout/me (cookie session)
       application/AuthProvider.tsx
       application/useLogin.ts
       application/useLogout.ts
@@ -79,6 +78,12 @@ frontend/src/
       application/useProjectDetail.ts
       application/useCreateProject.ts
       application/useUpdateProject.ts
+      application/useProjectFiles.ts  # multi-file state + debounced saves
+      ui/ProjectCompiler.tsx
+      ui/ProjectExplorer.tsx
+      ui/ShareButton.tsx
+      ui/ForkButton.tsx
+      ui/SharedProjectView.tsx
       ui/ProjectList.tsx
       ui/ProjectCard.tsx
       ui/ProjectForm.tsx
@@ -92,7 +97,8 @@ frontend/src/
       application/useRunCode.ts
       application/useEditorSession.ts
       ui/CompilerWorkspace.tsx
-      ui/CodeEditor.tsx             # Monaco wrapper
+      ui/CodeEditor.tsx             # Monaco wrapper (one model per file path)
+      ui/EditorTabs.tsx
       ui/StdinPanel.tsx
       ui/OutputPanel.tsx
       ui/LanguageSelect.tsx
@@ -126,6 +132,7 @@ frontend/src/
 | `/projects` | `(app)/projects/page.tsx` | `projects` list | Protected |
 | `/projects/:id` | `(app)/projects/[projectId]/page.tsx` | detail / open in compiler | Protected |
 | `/compiler/:id` | `(app)/compiler/[projectId]/page.tsx` | edit saved project | Owner / public |
+| `/s/:id` | `s/[projectId]/page.tsx` (own minimal layout) | `projects` SharedProjectView | Public (public projects only) |
 
 `ProtectedRoute` in Vite becomes a small client guard component used inside `(app)` layouts or page shells. Unauthenticated users hitting `/dashboard` or `/projects` redirect to `/login`. **`/compiler` must stay usable without login.**
 
@@ -142,7 +149,7 @@ frontend/src/
 
 **Styling:** Tailwind scans `src/**`. Colors come from CSS variable tokens in `app/globals.css` (`bg-surface`, `border-line`, `text-muted`, `bg-accent`, and so on), so both themes work without `dark:` variants. Do not hard-code palette colors such as `zinc-*`.
 | `features/*/domain` | Types + rules | React, fetch |
-| `features/*/data` | Endpoints + mappers + session storage | JSX |
+| `features/*/data` | Endpoints + mappers + local storage helpers | JSX |
 | `features/*/application` | Hooks, providers, orchestration | Layout chrome |
 | `features/*/ui` | Pages/sections/components | Calling `fetch` / Axios directly |
 | `features/*/index.ts` | Public exports for other features/app | Deep internal re-exports |
@@ -179,9 +186,9 @@ CompilerWorkspace
 LoginForm
   → useLogin()
     → authApi.login()
-    → sessionStorage.save(token)
-    → AuthProvider updates user
-  → router.push('/projects')
+    → backend sets httpOnly session cookie, returns user
+    → AuthProvider.setSession(user)
+  → router.push(next ?? '/projects')
 ```
 
 ---

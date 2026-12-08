@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileCode, Lock, Play } from "lucide-react";
+import { Lock, Play } from "lucide-react";
 import { useLanguages } from "@/features/compiler/application/useLanguages";
 import { useRunCode } from "@/features/compiler/application/useRunCode";
 import {
@@ -12,6 +12,7 @@ import {
 import { readsStdin } from "@/features/compiler/domain/stdinHints";
 import { ActivityBar } from "@/features/compiler/ui/ActivityBar";
 import { CodeEditor } from "@/features/compiler/ui/CodeEditor";
+import { EditorTabs, type EditorTab } from "@/features/compiler/ui/EditorTabs";
 import { Explorer } from "@/features/compiler/ui/Explorer";
 import { LanguageSelect } from "@/features/compiler/ui/LanguageSelect";
 import { OutputPanel } from "@/features/compiler/ui/OutputPanel";
@@ -29,15 +30,29 @@ export type EditorState = {
 type Props = {
   initialSlug?: string;
   initialSource?: string;
+  /** Controlled editor content (multi-file projects). Omit for the scratch playground. */
+  value?: string;
+  /** Separate Monaco model per file so undo history does not leak between files. */
+  editorKey?: string;
+  /** Source sent on Run. Defaults to the editor content; projects pass the entrypoint. */
+  runSource?: string;
   lockLanguage?: boolean;
   readOnly?: boolean;
   onSourceChange?: (source: string) => void;
+  initialStdin?: string;
+  onStdinChange?: (stdin: string) => void;
   /** Receives live editor state so callers can save the current buffer. */
   toolbarExtra?: (state: EditorState) => React.ReactNode;
   projectId?: string;
   /** Explorer root label: project name, or "scratch" for the anonymous playground. */
   rootName?: string;
   fileName?: string;
+  tabs?: EditorTab[];
+  activeTabId?: string;
+  onSelectTab?: (id: string) => void;
+  onAddTab?: (name: string) => void;
+  /** Replaces the default single-file explorer. */
+  explorer?: React.ReactNode;
   status?: WorkspaceStatus;
   explorerFooter?: React.ReactNode;
 };
@@ -45,23 +60,37 @@ type Props = {
 export function CompilerWorkspace({
   initialSlug = DEFAULT_SLUG,
   initialSource,
+  value,
+  editorKey,
+  runSource,
   lockLanguage = false,
   readOnly = false,
   onSourceChange,
+  initialStdin = "",
+  onStdinChange,
   toolbarExtra,
   projectId,
   rootName = "scratch",
   fileName,
+  tabs,
+  activeTabId,
+  onSelectTab,
+  onAddTab,
+  explorer,
   status,
   explorerFooter,
 }: Props) {
   const { languages, error: languagesError, isLoading } = useLanguages();
   const { run, result, error: runError, isRunning } = useRunCode();
   const [slug, setSlug] = useState(initialSlug);
-  const [source, setSource] = useState(initialSource ?? DEFAULT_SOURCES[initialSlug] ?? "");
-  const [stdin, setStdin] = useState("");
+  const [internalSource, setInternalSource] = useState(
+    initialSource ?? DEFAULT_SOURCES[initialSlug] ?? "",
+  );
+  const [stdin, setStdin] = useState(initialStdin);
   const [lastRunStdin, setLastRunStdin] = useState("");
 
+  const source = value ?? internalSource;
+  const sourceToRun = runSource ?? source;
   const activeFile = fileName ?? ENTRY_FILE_NAMES[slug] ?? "main.txt";
   const language = languages.find((l) => l.slug === slug);
   const languageLabel = language
@@ -74,8 +103,13 @@ export function CompilerWorkspace({
   }
 
   function updateSource(next: string) {
-    setSource(next);
+    if (value === undefined) setInternalSource(next);
     onSourceChange?.(next);
+  }
+
+  function updateStdin(next: string) {
+    setStdin(next);
+    onStdinChange?.(next);
   }
 
   async function onRun() {
@@ -83,7 +117,7 @@ export function CompilerWorkspace({
     try {
       await run({
         language_slug: slug,
-        source,
+        source: sourceToRun,
         stdin: stdin || undefined,
         project_id: projectId,
       });
@@ -92,24 +126,32 @@ export function CompilerWorkspace({
     }
   }
 
+  const editorTabs = tabs ?? [{ id: "main", label: activeFile }];
+
   return (
     <div className="flex min-h-full flex-col md:h-full">
       <div className="flex min-h-0 flex-1">
         <ActivityBar />
-        <Explorer rootName={rootName} fileName={activeFile} footer={explorerFooter} />
+        {explorer ?? (
+          <Explorer rootName={rootName} fileName={activeFile} footer={explorerFooter} />
+        )}
 
         <div className="flex min-w-0 flex-1 flex-col gap-2 p-2 md:flex-row">
           <section className="flex h-[60vh] min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface md:h-auto md:flex-1">
-            <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-line pr-2">
-              <div className="flex h-full items-center gap-2 border-r border-line bg-elevated/60 px-3 text-sm text-fg">
-                <FileCode className="h-4 w-4 text-accent" />
-                <span>{activeFile}</span>
-                {readOnly ? <Lock className="h-3 w-3 text-muted" aria-label="Read-only" /> : null}
-                {status?.pending ? (
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-label="Saving" />
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 border-b border-line sm:h-10 sm:flex-nowrap sm:pr-2">
+              <div className="flex h-10 w-full min-w-0 items-center border-b border-line sm:h-full sm:w-auto sm:border-b-0">
+                <EditorTabs
+                  tabs={editorTabs}
+                  activeId={activeTabId ?? editorTabs[0]?.id}
+                  onSelect={onSelectTab}
+                  onAdd={onAddTab}
+                  pending={status?.pending}
+                />
+                {readOnly ? (
+                  <Lock className="ml-2 h-3 w-3 shrink-0 text-muted" aria-label="Read-only" />
                 ) : null}
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex w-full items-center justify-end gap-1.5 px-2 py-1.5 sm:w-auto sm:shrink-0 sm:p-0">
                 <LanguageSelect
                   languages={languages}
                   value={slug}
@@ -120,8 +162,9 @@ export function CompilerWorkspace({
                 <Button
                   size="sm"
                   onClick={onRun}
-                  disabled={isRunning || isLoading || !source.trim()}
+                  disabled={isRunning || isLoading || !sourceToRun.trim()}
                   className="min-w-[72px]"
+                  title={runSource !== undefined ? "Runs the entrypoint file" : undefined}
                 >
                   <Play className={cn("h-3.5 w-3.5", isRunning && "animate-pulse")} />
                   {isRunning ? "Running" : "Run"}
@@ -135,6 +178,7 @@ export function CompilerWorkspace({
             ) : null}
             <div className="min-h-0 flex-1">
               <CodeEditor
+                path={editorKey}
                 language={slug}
                 value={source}
                 onChange={updateSource}
@@ -146,8 +190,8 @@ export function CompilerWorkspace({
           <aside className="flex min-h-0 flex-col gap-2 md:w-[300px] md:shrink-0 lg:w-[360px]">
             <StdinPanel
               value={stdin}
-              onChange={setStdin}
-              needsInput={!stdin.trim() && readsStdin(slug, source)}
+              onChange={updateStdin}
+              needsInput={!stdin.trim() && readsStdin(slug, sourceToRun)}
             />
             <OutputPanel
               result={result}

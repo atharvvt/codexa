@@ -8,17 +8,17 @@ import {
   useMemo,
   useState,
 } from "react";
-import { setAccessTokenGetter } from "@/shared/api/client";
 import { authApi } from "@/features/auth/data/authApi";
-import { sessionStorage } from "@/features/auth/data/sessionStorage";
 import type { User } from "@/features/auth/domain/types";
+
+/** Pre-cookie sessions stored the JWT here; remove it so it cannot be read by scripts. */
+const LEGACY_TOKEN_KEY = "codespace.access_token";
 
 type AuthContextValue = {
   user: User | null;
-  token: string | null;
   isLoading: boolean;
-  setSession: (token: string, user: User) => void;
-  clearSession: () => void;
+  setSession: (user: User) => void;
+  clearSession: () => Promise<void>;
   refreshUser: () => Promise<void>;
 };
 
@@ -26,47 +26,34 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    setAccessTokenGetter(() => sessionStorage.getToken());
-    const existing = sessionStorage.getToken();
-    if (!existing) {
-      setIsLoading(false);
-      return;
-    }
-    setToken(existing);
+    window.localStorage.removeItem(LEGACY_TOKEN_KEY);
     authApi
       .me()
       .then(setUser)
-      .catch(() => {
-        sessionStorage.clearToken();
-        setToken(null);
-      })
+      .catch(() => setUser(null))
       .finally(() => setIsLoading(false));
   }, []);
 
-  const setSession = useCallback((nextToken: string, nextUser: User) => {
-    sessionStorage.saveToken(nextToken);
-    setToken(nextToken);
-    setUser(nextUser);
-  }, []);
+  const setSession = useCallback((nextUser: User) => setUser(nextUser), []);
 
-  const clearSession = useCallback(() => {
-    sessionStorage.clearToken();
-    setToken(null);
-    setUser(null);
+  const clearSession = useCallback(async () => {
+    try {
+      await authApi.logout();
+    } finally {
+      setUser(null);
+    }
   }, []);
 
   const refreshUser = useCallback(async () => {
-    const next = await authApi.me();
-    setUser(next);
+    setUser(await authApi.me());
   }, []);
 
   const value = useMemo(
-    () => ({ user, token, isLoading, setSession, clearSession, refreshUser }),
-    [user, token, isLoading, setSession, clearSession, refreshUser],
+    () => ({ user, isLoading, setSession, clearSession, refreshUser }),
+    [user, isLoading, setSession, clearSession, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

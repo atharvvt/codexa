@@ -46,6 +46,27 @@ class ProjectService:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
         return project
 
+    def fork(self, user: User, project_id: UUID) -> Project:
+        source = self.get_readable(project_id, user)
+        copy = Project(
+            user_id=user.id,
+            language_id=source.language_id,
+            name=source.name if source.user_id != user.id else f"{source.name} (copy)",
+            description=source.description,
+            visibility="private",
+            stdin=source.stdin,
+        )
+        for f in source.files:
+            copy.files.append(
+                ProjectFile(
+                    file_name=f.file_name,
+                    file_path=f.file_path,
+                    content=f.content,
+                    is_entrypoint=f.is_entrypoint,
+                )
+            )
+        return self.repo.add(copy)
+
     def update(self, user: User, project_id: UUID, payload: ProjectUpdate) -> Project:
         project = self._owned(user, project_id)
         if payload.name is not None:
@@ -54,6 +75,8 @@ class ProjectService:
             project.description = payload.description
         if payload.visibility is not None:
             project.visibility = payload.visibility
+        if payload.stdin is not None:
+            project.stdin = payload.stdin
         if payload.language_slug is not None:
             language = self.repo.language_by_slug(payload.language_slug)
             if language is None:

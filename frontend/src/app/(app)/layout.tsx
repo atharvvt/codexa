@@ -12,7 +12,7 @@ const links = [
 export default function AppShellLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-dvh flex-col bg-bg">
-      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-3">
+      <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-line bg-surface px-3">
         <Logo />
         <NavTabs links={links} />
         <div className="flex items-center gap-1">

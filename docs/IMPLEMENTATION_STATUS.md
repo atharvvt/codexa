@@ -12,7 +12,7 @@ This is the ground truth for what exists in the repo **right now**. Read this be
 | ----- | ------ |
 | Phase 0 — Foundation | **Done** |
 | Phase 1 — Working compiler (Monaco + Judge0 Run) | **Done** (theme toggle, responsive layout) |
-| Phase 2 — Accounts / cloud UX | **Cloud save done** (save, open, auto-save, continue, rename/visibility/delete); share links next |
+| Phase 2 — Accounts / cloud UX | **Done**: cloud save, share links + fork, multi-file projects, stdin per project, httpOnly cookie sessions, execution-log retention |
 | Phase 3 — GitHub workspace | Placeholder only |
 | Phase 4 — Monetization | Docs only |
 | Phase 5 — Advanced | Not started |
@@ -27,8 +27,8 @@ This is the ground truth for what exists in the repo **right now**. Read this be
 | Editor | Monaco | Wired on `/compiler` |
 | Backend | Python + FastAPI | Health, auth, projects, execute |
 | Database | PostgreSQL 15 (Homebrew local) | Live: `compiler_platform` |
-| ORM / migrations | SQLAlchemy 2 + Alembic + psycopg 3 | Applied through `c3f8e9a1b2d4` |
-| Auth (API) | Email/password + Argon2 + JWT | Working |
+| ORM / migrations | SQLAlchemy 2 + Alembic + psycopg 3 | Applied through `d4a7b2e9c1f3` (`projects.stdin`) |
+| Auth (API) | Email/password + Argon2 + JWT in an httpOnly `codespace_session` cookie (Bearer header still accepted) | Working |
 | Execution | Judge0 public CE | `POST /api/v1/execute` live |
 | Object storage | S3 later | Source in Postgres |
 | Redis | Later | Not installed |
@@ -60,18 +60,28 @@ cd backend && source .venv/bin/activate && python -m app.scripts.sync_languages
 | ------ | ---- | ----- |
 | GET | `/api/v1/health` | DB + `judge0_configured` |
 | GET | `/api/v1/languages` | Active platform languages |
-| POST | `/api/v1/users/register` | Argon2 |
-| POST | `/api/v1/users/login` | JWT |
-| GET | `/api/v1/users/me` | Bearer |
-| CRUD | `/api/v1/projects` (+ files) | Ownership checks |
+| POST | `/api/v1/users/register` | Argon2; sets session cookie, returns user |
+| POST | `/api/v1/users/login` | Sets session cookie, returns user (no token in body) |
+| POST | `/api/v1/users/logout` | 204, clears the cookie |
+| GET | `/api/v1/users/me` | Cookie first, then Bearer |
+| CRUD | `/api/v1/projects` (+ files) | Ownership checks; `PATCH` accepts `stdin` (≤ 16000 chars) |
+| POST | `/api/v1/projects/{id}/fork` | Signed in; copies a readable project (files + stdin) into a new private project |
 | GET | `/api/v1/executions` | Authenticated history |
+
+### Session cookie
+
+`codespace_session`: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` from `COOKIE_SECURE` (false in dev), `Max-Age` = `JWT_EXPIRE_MINUTES`. Logic in `app/api/v1/users.py` and `app/api/deps.py`. CSRF: `SameSite=Lax` plus JSON-only bodies; CORS uses explicit origins with credentials.
+
+### Execution log retention
+
+`python -m app.scripts.prune_executions` (`app/services/retention.py`) clears `ip_hash` on rows older than `EXECUTION_IP_HASH_RETENTION_HOURS` (24) and deletes rows older than `EXECUTION_RETENTION_DAYS` (30). Run daily via cron (see `backend/README.md`).
 
 ### Not implemented yet
 
-- Guest session cookies
 - Self-hosted Judge0 Docker Compose
-- Redis queue / workers
-- Share links, GitHub OAuth, subscriptions
+- Redis queue / workers (retention runs as a cron script for now)
+- Judge0 multi-file mode (Run executes only the entrypoint file)
+- GitHub OAuth, subscriptions
 
 ---
 
@@ -87,7 +97,8 @@ src/features/auth|compiler|projects|dashboard
 | ----- | ------ |
 | `/` | Landing |
 | `/compiler` | Anonymous playground: Monaco, language select, stdin, Run, theme toggle. Signed-in users get **Save** (creates a project) and a **Continue** link to the last opened project |
-| `/compiler/[projectId]` | Loads a project, locks its language, auto-saves the entry file 1s after typing stops (owner only; read-only for public viewers) |
+| `/compiler/[projectId]` | Multi-file project: tabs + project explorer (add, rename, delete, set entrypoint), per-file auto-save 1s after typing stops, stdin saved with the project, **Share** button (owner) or **Copy to my projects** (others). Run always executes the entrypoint file |
+| `/s/[projectId]` | Public share page with a minimal header: read-only editor, all files, saved stdin (editable locally), Run, **Copy to my projects** (signed-out users go to `/login?next=/s/{id}`). Private/missing → "This project is private or doesn't exist." |
 | `/login`, `/signup` | Working |
 | `/projects` | Protected list with rename, public/private toggle, delete (with confirm) |
 | `/dashboard` | Protected; "Continue where you left off" card for the most recently updated project |
@@ -96,23 +107,30 @@ src/features/auth|compiler|projects|dashboard
 
 | Feature | Key files |
 | ------- | --------- |
-| `compiler` | `ui/CompilerWorkspace` IDE layout: `ActivityBar`, `Explorer` (xl+), file tab + `LanguageSelect` + Run, `CodeEditor` (custom Monaco themes), `StdinPanel` / `OutputPanel` side column (md+), `StatusBar`; `application/useRunCode`, `useLanguages` |
+| `compiler` | `ui/CompilerWorkspace` IDE layout: `ActivityBar`, `Explorer` (xl+, replaceable via `explorer` slot), `EditorTabs` + `LanguageSelect` + Run, `CodeEditor` (custom Monaco themes, one model per file `path`), `StdinPanel` / `OutputPanel` side column (md+), `StatusBar`. Uncontrolled for the playground; controlled (`value`, `editorKey`, `runSource`, `tabs`, `initialStdin`, `onStdinChange`) for projects. `application/useRunCode`, `useLanguages` |
 | `compiler` stdin hints | `domain/stdinHints.ts`: the Input panel flags code that reads stdin (`input()`, `Scanner`, `scanf`, `cin`, `fmt.Scan`, …) while Input is empty. Output explains EOF errors after a run with no input. Judge0 is non-interactive, so all input must be entered before Run |
-| `auth` forms | Errors render inline (no uncaught rejection); `PasswordInput` has a show/hide toggle |
+| `auth` forms | Errors render inline (no uncaught rejection); `PasswordInput` has a show/hide toggle; login honours `?next=` (same-origin paths only) |
 | `shared` | `theme/ThemeProvider` (app-wide dark/light), `ui/ThemeToggle`, `Logo`, `NavTabs`, `PageContainer` |
-| `projects` | `ui/PlaygroundCompiler`, `ProjectCompiler`, `SaveProjectButton`, `ContinueProjectLink`, `ProjectList`, `ProjectCard`; `application/useAutoSave`, `useProjectDetail`, `useCreateProject`, `useUpdateProject`, `useProjectList` |
-| `auth` | `AuthProvider`, `AuthNav` (header shows user + logout or sign-in links) |
+| `projects` | `ui/PlaygroundCompiler`, `ProjectCompiler`, `ProjectExplorer`, `ShareButton`, `ForkButton`, `SharedProjectView`, `SaveProjectButton`, `ContinueProjectLink`, `ProjectList`, `ProjectCard`; `application/useProjectFiles` (per-file + stdin debounced saves, flush on unmount, structural file actions), `useProjectDetail`, `useCreateProject`, `useUpdateProject`, `useProjectList` |
+| `auth` | `AuthProvider` (session from `GET /users/me`; no token in JS), `AuthNav` (header shows user + logout or sign-in links) |
 | `dashboard` | `DashboardHome` |
 
 ### Browser storage keys
 
 | Key | Purpose |
 | --- | ------- |
-| `codespace.access_token` | JWT (move to httpOnly cookie before production) |
+| `codespace.access_token` | **Removed.** Deleted on load if a previous build left it; the session now lives in the httpOnly cookie |
 | `codespace.theme` | `dark` (default) / `light`, applied to the whole site before hydration |
 | `codespace.last_project_id` | Powers the Continue link; cleared when the project is deleted or no longer accessible |
 
 **Verified (2026-12-07):** `tsc --noEmit` and `eslint .` clean. API flow: register → login → create project → PATCH file (auto-save) → reload shows new content → rename + make public → anonymous GET 200 → execute with `project_id` → delete 204 → GET 404. All app routes return 200 from the dev server.
+
+**Verified (Phase 2 finish, 2026-12-07):**
+
+- curl: register/login set an HttpOnly cookie with no token in the body; `/me` 200 with cookie, 401 without and after logout; file add/rename/delete; stdin PATCH; private project 404 anonymously, 200 once public; anonymous fork 401; another user's fork is private with both files and stdin; prune script counts.
+- Stdin matrix: Python, JavaScript, Java, C, C++, Go all read stdin and complete.
+- Browser: signup → save → add `utils.py` → edit both → switch tabs → Run with saved stdin → reload keeps files and stdin; Share makes the project public and copies the link; signed-out `/s/{id}` is read-only with Run; fork redirects to `/login?next=…` and back; mobile (390px) has no horizontal overflow.
+- `tsc --noEmit` and `eslint .` clean.
 
 ---
 

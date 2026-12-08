@@ -28,10 +28,21 @@ Requires the FastAPI backend on `http://localhost:8000` (or set `NEXT_PUBLIC_API
 | ----- | ------ |
 | `/` | Landing |
 | `/compiler` | Anonymous playground: Run via backend, theme toggle; Save + Continue when signed in |
-| `/compiler/[projectId]` | Open a saved project; auto-save 1s after typing (owner only) |
-| `/login`, `/signup` | Working against backend auth APIs |
+| `/compiler/[projectId]` | Multi-file project: tabs + explorer (add, rename, delete, set entrypoint), per-file auto-save 1s after typing, saved stdin, Share (owner) or Copy to my projects. Run executes the entrypoint |
+| `/s/[projectId]` | Public share page: read-only editor, Run, Copy to my projects (sends signed-out users to `/login?next=…`) |
+| `/login`, `/signup` | Working against backend auth APIs; login honours `?next=` |
 | `/projects` | Protected; rename, public/private toggle, delete |
 | `/dashboard` | Protected; "Continue where you left off" card |
+
+## Auth and browser storage
+
+The session is an httpOnly `codespace_session` cookie set by the backend; every request uses `credentials: "include"` and JavaScript never sees the token. `AuthProvider` reads the user from `GET /users/me`.
+
+| localStorage key | Purpose |
+| ---------------- | ------- |
+| `codespace.theme` | `dark` / `light` |
+| `codespace.last_project_id` | Continue link |
+| `codespace.access_token` | Removed; deleted on load if an old build left it |
 
 ## Checks
 

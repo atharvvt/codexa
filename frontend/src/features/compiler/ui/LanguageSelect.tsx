@@ -13,7 +13,7 @@ export function LanguageSelect({ languages, value, onChange, disabled = false }:
     <label className="relative">
       <span className="sr-only">Language</span>
       <select
-        className="h-7 appearance-none rounded-md border border-line bg-elevated pl-2.5 pr-7 text-xs text-fg outline-none hover:border-muted/50 focus:border-accent/70 disabled:opacity-60"
+        className="h-7 max-w-[10rem] appearance-none truncate rounded-md border border-line bg-elevated pl-2.5 pr-7 text-xs text-fg outline-none hover:border-muted/50 focus:border-accent/70 disabled:opacity-60"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}

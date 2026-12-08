@@ -48,14 +48,18 @@ Goal: Anyone can open the site and run code without signup.
 
 ## Phase 2 — User accounts and cloud
 
-**Status: cloud save complete (2026-12-07); sharing + OAuth remaining**
+**Status: done (2026-12-07); only OAuth remains, moved alongside Phase 3 GitHub work**
 
 - [x] Auth UI (login/signup) + AuthProvider + AuthNav
 - [x] My Projects list with rename, visibility toggle, delete
 - [x] Save buffer as project from compiler
 - [x] Auto-save while editing (1s debounce)
 - [x] Continue where you left off / open in compiler (`/compiler/[projectId]`)
-- [ ] Shareable URL
+- [x] Shareable URL (`/s/[projectId]`) + "Copy to my projects" fork
+- [x] Multi-file projects (tabs, explorer, entrypoint); Run executes the entrypoint
+- [x] Stdin saved with the project
+- [x] httpOnly cookie session (no token in localStorage) + logout endpoint
+- [x] Execution log retention script (24h IP hash, 30-day rows)
 - [ ] Google/GitHub OAuth (replace or complement email/password)
 
 **Exit criteria:** Logged-in user returns days later and recovers last project.
@@ -68,7 +72,8 @@ Goal: Anyone can open the site and run code without signup.
 
 - [ ] Import repositories
 - [ ] Browse repo files
-- [ ] Multi-file editing
+- [x] Multi-file editing (done in Phase 2 for cloud projects)
+- [ ] Judge0 multi-file runs (language 89 zip) so imports across files work
 - [ ] Commit + push / create branch
 - [ ] Create repo from project
 - [ ] Download ZIP

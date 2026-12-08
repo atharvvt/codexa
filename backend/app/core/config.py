@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60 * 24 * 7
 
+    session_cookie_name: str = "codespace_session"
+    # True in production (HTTPS). False locally so the cookie works over http://localhost.
+    cookie_secure: bool = False
+
     # Phase 1 execution — never expose to the browser
     judge0_base_url: str | None = None
     judge0_auth_token: str | None = None
@@ -33,6 +37,10 @@ class Settings(BaseSettings):
     execute_max_stdin_bytes: int = 16_000
     execute_max_output_chars: int = 32_000
     execute_rate_limit_per_minute: int = 20
+
+    # ip_hash only backs the per-minute rate limit, so it is cleared long before rows expire.
+    execution_retention_days: int = 30
+    execution_ip_hash_retention_hours: int = 24
 
 
 settings = Settings()

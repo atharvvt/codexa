@@ -47,6 +47,7 @@ class ProjectUpdate(BaseModel):
     description: str | None = None
     language_slug: str | None = Field(default=None, min_length=1, max_length=50)
     visibility: str | None = Field(default=None, pattern="^(private|public)$")
+    stdin: str | None = Field(default=None, max_length=16000)
 
 
 class ProjectOut(BaseModel):
@@ -56,6 +57,7 @@ class ProjectOut(BaseModel):
     name: str
     description: str | None
     visibility: str
+    stdin: str | None = None
     created_at: datetime
     updated_at: datetime
     files: list[ProjectFileOut] = []

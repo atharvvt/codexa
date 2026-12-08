@@ -5,6 +5,7 @@ import { useTheme } from "@/shared/theme/ThemeProvider";
 import { Spinner } from "@/shared/ui/Spinner";
 
 type Props = {
+  path?: string;
   language: string;
   value: string;
   onChange: (value: string) => void;
@@ -40,11 +41,12 @@ const defineThemes: BeforeMount = (monaco) => {
   });
 };
 
-export function CodeEditor({ language, value, onChange, readOnly = false }: Props) {
+export function CodeEditor({ path, language, value, onChange, readOnly = false }: Props) {
   const { theme } = useTheme();
   return (
     <Editor
       height="100%"
+      path={path}
       beforeMount={defineThemes}
       theme={theme === "dark" ? "codespace-dark" : "codespace-light"}
       language={language}

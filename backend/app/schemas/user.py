@@ -27,8 +27,3 @@ class UserOut(BaseModel):
     updated_at: datetime
 
     model_config = {"from_attributes": True}
-
-
-class TokenOut(BaseModel):
-    access_token: str
-    token_type: str = "bearer"

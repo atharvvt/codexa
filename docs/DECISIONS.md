@@ -20,5 +20,10 @@ Use this file to record product/architecture choices as you make them.
 | 2026-12-07 | Anonymous compiler route | `/compiler` stays public | `/projects` + `/dashboard` protected |
 | 2026-12-07 | Visual design | IDE-style workspace, dark by default, lime accent | Activity bar, explorer, file tab, input/output side panels, status bar. Simplified from an IDE reference |
 | 2026-12-07 | Theming | App-wide `dark` class + CSS variable tokens (`bg`, `surface`, `elevated`, `line`, `fg`, `muted`, `accent`) | One toggle themes the page and Monaco. Use tokens instead of hard-coded `zinc-*` colors |
+| 2026-12-07 | Multi-file Run | Run executes the entrypoint file only | Judge0 multi-file mode (language 89 zip + compile/run scripts) deferred. Other files are editable and saved but not imported at run time |
+| 2026-12-07 | Session storage | httpOnly `codespace_session` cookie (SameSite=Lax) replaces localStorage JWT | Bearer header still accepted for `/docs`/API clients. `COOKIE_SECURE=true` in production |
+| 2026-12-07 | Sharing | Share = make project public + `/s/{id}` link; fork creates a private copy | No separate share-token table; private projects stay 404 to others |
+| 2026-12-07 | Stdin persistence | Nullable `projects.stdin` column | Simpler than a magic file; copied on fork |
+| 2026-12-07 | Execution retention | Clear `ip_hash` after 24h, delete rows after 30 days, via cron script | Worker later with Redis |
 
 Production database host (Neon, RDS, DigitalOcean, or other managed PostgreSQL) is still open. Redis stays out until execution needs a queue. Production Judge0 should be self-hosted or a controlled CE instance — re-run language sync after switching.

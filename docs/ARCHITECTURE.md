@@ -39,7 +39,7 @@
 | UI | Tailwind CSS + shadcn/ui | Consistent, fast to build |
 | Backend | Python + FastAPI | Execution proxy, projects API |
 | Database | PostgreSQL 15 + SQLAlchemy 2 + Alembic | Local Homebrew now; managed Postgres later |
-| Auth | FastAPI JWT + Argon2 now; GitHub/Google OAuth later | Sessions stay on the API |
+| Auth | FastAPI JWT + Argon2 in an httpOnly `codespace_session` cookie; GitHub/Google OAuth later | Sessions stay on the API; JS never sees the token |
 | File storage | PostgreSQL `project_files` now; S3-compatible later | Metadata stays in Postgres |
 | Execution | Judge0 | Self-host or CE API |
 | Cache / queues | Redis later | Not in the MVP; add with async execution |
@@ -57,6 +57,20 @@
 7. Frontend renders stdout, stderr, status, time, memory.
 
 **Hard rule:** Browser never calls Judge0 with platform credentials.
+
+For multi-file projects, Run sends the **entrypoint file** only. Judge0's multi-file mode is deferred.
+
+## Session flow (cookie auth)
+
+1. `POST /api/v1/users/login` (or `/register`) verifies the password and sets `codespace_session`: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` when `COOKIE_SECURE=true`, `Max-Age` = `JWT_EXPIRE_MINUTES`. The body is the user, never the token.
+2. The frontend sends every request with `credentials: "include"`. `AuthProvider` calls `GET /users/me` on load to learn who is signed in.
+3. `app/api/deps.py` reads the cookie first and falls back to `Authorization: Bearer` so `/docs` and API clients still work.
+4. `POST /api/v1/users/logout` clears the cookie.
+5. CSRF: `SameSite=Lax` plus JSON-only request bodies block cross-site form posts. CORS lists explicit origins with `allow_credentials=True` (never `*`).
+
+## Sharing
+
+Public projects are readable by anyone via `GET /projects/{id}`; the frontend renders them at `/s/{id}` with a read-only editor and Run. `POST /projects/{id}/fork` copies a readable project into a new private project for the signed-in user. Shared content and output render only as React text nodes (no `dangerouslySetInnerHTML`).
 
 ## Security baseline
 
@@ -82,7 +96,8 @@
 | `GET` | `/api/v1/projects/{id}` | Get project + files |
 | `PATCH` | `/api/v1/projects/{id}` | Update metadata / files |
 | `DELETE` | `/api/v1/projects/{id}` | Delete project |
-| `POST` | `/api/v1/snippets/{id}/share` | Create share link |
+| `POST` | `/api/v1/projects/{id}/fork` | Copy a public/own project into my projects (sharing = making a project public) |
+| `POST` | `/api/v1/users/logout` | Clear the session cookie |
 | `GET` | `/api/v1/github/repos` | List importable repos (Phase 3) |
 | `POST` | `/api/v1/github/import` | Import repo/files (Phase 3) |
 | `POST` | `/api/v1/github/commit` | Commit & push (Phase 3) |

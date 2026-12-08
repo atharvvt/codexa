@@ -10,7 +10,7 @@ ORM: SQLAlchemy 2. Migrations: Alembic. Driver: psycopg 3. Application role: `co
 | ----- | ------- |
 | `users` | Accounts. Argon2 `password_hash`, nullable for future OAuth-only users |
 | `languages` | Platform `id` + `slug`; `judge0_language_id` is a provider mapping |
-| `projects` | Owner, default language, `private` or `public` |
+| `projects` | Owner, default language, `private` or `public`, nullable `stdin` text (≤ 16000 chars via API; migration `d4a7b2e9c1f3`) |
 | `project_files` | Path and source content. Unique `(project_id, file_path)` |
 | `executions` | Run history + `source_snapshot` JSONB. `user_id` nullable (Option A) |
 
@@ -56,8 +56,27 @@ alembic upgrade head
 python -m app.scripts.sync_languages
 ```
 
+## Execution retention
+
+`python -m app.scripts.prune_executions` (logic in `app/services/retention.py`):
+
+| Setting | Default | Effect |
+| ------- | ------- | ------ |
+| `EXECUTION_IP_HASH_RETENTION_HOURS` | 24 | Set `executions.ip_hash` to `NULL` on older rows (the hash is only needed for the per-minute rate limit) |
+| `EXECUTION_RETENTION_DAYS` | 30 | Delete older `executions` rows, including stdout/stderr and `source_snapshot` |
+
+Run it daily from cron or launchd (see `backend/README.md`). It moves into a worker once Redis exists.
+
+## Migrations
+
+| Revision | Change |
+| -------- | ------ |
+| `fc2cc1b1b5b6` | MVP tables (users, languages, projects, project_files, executions) |
+| `b7e1a2c4d9f0` | Seed MVP languages |
+| `c3f8e9a1b2d4` | Nullable `executions.user_id` + `ip_hash` (anonymous runs) |
+| `d4a7b2e9c1f3` | `projects.stdin` |
+
 ## Follow-ups
 
 - Guest sessions if anonymous history across visits is needed later.
-- Retention policy for execution stdout/stderr before production.
 - Encrypt GitHub tokens outside this schema when Phase 3 starts.

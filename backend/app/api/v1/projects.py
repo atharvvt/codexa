@@ -48,6 +48,15 @@ def get_project(
     return ProjectService(db).get_readable(project_id, user)
 
 
+@router.post("/{project_id}/fork", response_model=ProjectOut, status_code=201)
+def fork_project(
+    project_id: UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Project:
+    return ProjectService(db).fork(user, project_id)
+
+
 @router.patch("/{project_id}", response_model=ProjectOut)
 def update_project(
     project_id: UUID,
