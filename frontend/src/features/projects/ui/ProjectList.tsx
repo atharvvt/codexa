@@ -37,6 +37,9 @@ export function ProjectList() {
     if (flag === "connected") {
       setBanner("GitHub connected.");
       void refreshGitHub();
+    } else if (flag === "signed_in") {
+      setBanner("Signed in with GitHub.");
+      void refreshGitHub();
     } else if (flag === "error") {
       const reason = searchParams.get("reason") || "unknown";
       setBanner(`GitHub connect failed (${reason}).`);

@@ -3,6 +3,7 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_optional_user
@@ -74,6 +75,20 @@ def delete_project(
     db: Session = Depends(get_db),
 ) -> None:
     ProjectService(db).delete(user, project_id)
+
+
+@router.get("/{project_id}/zip")
+def download_project_zip(
+    project_id: UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    filename, payload = ProjectService(db).zip_bytes(user, project_id)
+    return Response(
+        content=payload,
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.post("/{project_id}/files", response_model=ProjectOut, status_code=201)

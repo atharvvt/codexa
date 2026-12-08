@@ -8,7 +8,9 @@ import { useProjectDetail } from "@/features/projects/application/useProjectDeta
 import { useProjectFiles, type SaveStatus } from "@/features/projects/application/useProjectFiles";
 import { lastProjectStorage } from "@/features/projects/data/lastProjectStorage";
 import type { Project } from "@/features/projects/domain/types";
+import { CreateRepoButton, GitHubCommitPanel } from "@/features/github";
 import { ForkButton } from "@/features/projects/ui/ForkButton";
+import { DownloadZipButton } from "@/features/projects/ui/DownloadZipButton";
 import { tabLabel } from "@/features/projects/domain/fileTree";
 import { ProjectExplorer } from "@/features/projects/ui/ProjectExplorer";
 import { ShareButton } from "@/features/projects/ui/ShareButton";
@@ -82,7 +84,11 @@ function ProjectEditor({
 }) {
   const workspace = useProjectFiles(project, isOwner);
   const [visibility, setVisibility] = useState(project.visibility);
+  const [githubBranch, setGithubBranch] = useState(project.github_branch);
+  const [githubOwner, setGithubOwner] = useState(project.github_owner);
+  const [githubRepo, setGithubRepo] = useState(project.github_repo);
   const { activeFile, entryFile } = workspace;
+  const isLinked = Boolean(githubOwner && githubRepo && githubBranch);
 
   useEffect(() => {
     if (isOwner) lastProjectStorage.set(project.id);
@@ -128,11 +134,33 @@ function ProjectEditor({
       }
       toolbarExtra={() =>
         isOwner ? (
-          <ShareButton
-            projectId={project.id}
-            visibility={visibility}
-            onVisibilityChange={setVisibility}
-          />
+          <div className="flex items-center gap-1.5">
+            <DownloadZipButton projectId={project.id} />
+            {isLinked ? (
+              <GitHubCommitPanel
+                projectId={project.id}
+                owner={githubOwner!}
+                repo={githubRepo!}
+                branch={githubBranch!}
+                onBranchChange={setGithubBranch}
+              />
+            ) : (
+              <CreateRepoButton
+                projectId={project.id}
+                defaultName={project.name}
+                onCreated={(next) => {
+                  setGithubOwner(next.github_owner);
+                  setGithubRepo(next.github_repo);
+                  setGithubBranch(next.github_branch);
+                }}
+              />
+            )}
+            <ShareButton
+              projectId={project.id}
+              visibility={visibility}
+              onVisibilityChange={setVisibility}
+            />
+          </div>
         ) : (
           <ForkButton projectId={project.id} />
         )

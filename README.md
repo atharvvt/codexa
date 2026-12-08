@@ -4,7 +4,7 @@ Multi-language online developer playground: run code in the browser, save to the
 
 ## Status (2026-12-08)
 
-**Phases 1–2 and the Phase 3 connect+import slice are done locally.** Anyone can run code on `/compiler` without signing up. Signed-in users can save multi-file projects, share `/s/[id]`, connect a GitHub OAuth App account, and import a repo into CodeSpace. Sessions use an httpOnly cookie. Next: GitHub commit/push and Sign in with GitHub.
+**Phases 1–3 GitHub workspace are done locally.** Anyone can run code on `/compiler` without signing up. Signed-in users can save multi-file projects, share `/s/[id]`, Sign in / Connect with GitHub, import repos, commit/push with preview, create branches/repos, and download ZIPs. Sessions use an httpOnly cookie. Next: Judge0 multi-file runs, then monetization.
 
 See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) and [`docs/NEXT_STEPS.md`](docs/NEXT_STEPS.md).
 
@@ -21,8 +21,8 @@ See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) and [`docs/
 | Cloud save, auto-save, continue, project actions | Yes | — |
 | Multi-file projects + saved stdin | Yes | Judge0 multi-file runs (Run uses the entrypoint) |
 | Share links (`/s/[id]`) + fork | Yes | — |
-| Login/signup (httpOnly cookie session) + protected projects | Yes | Sign in with OAuth |
-| GitHub connect + repo import | Yes | Commit/push, create repo/branch, ZIP |
+| Login/signup + Sign in with GitHub (httpOnly cookie) | Yes | Google OAuth |
+| GitHub connect, import, commit/push, branch, create repo, ZIP | Yes | Judge0 multi-file runs |
 | Execution log retention script | Yes | Background worker |
 
 ## Docs

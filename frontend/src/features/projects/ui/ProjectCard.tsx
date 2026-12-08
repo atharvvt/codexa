@@ -57,9 +57,16 @@ export function ProjectCard({ project, isPending, onRename, onVisibility, onDele
             <div className="truncate font-medium text-fg group-hover:text-accent">
               {project.name}
             </div>
-            <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
               {isPublic ? <Globe className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-              {project.visibility} · updated {new Date(project.updated_at).toLocaleString()}
+              {project.visibility}
+              {project.github_owner && project.github_repo ? (
+                <>
+                  · {project.github_owner}/{project.github_repo}
+                  {project.github_branch ? `@${project.github_branch}` : null}
+                </>
+              ) : null}
+              · updated {new Date(project.updated_at).toLocaleString()}
             </div>
           </Link>
         )}

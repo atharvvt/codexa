@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLogin } from "@/features/auth/application/useLogin";
+import { GitHubAuthButton } from "@/features/auth/ui/GitHubAuthButton";
 import { PasswordInput } from "@/features/auth/ui/PasswordInput";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
@@ -52,6 +53,10 @@ export function LoginForm() {
       <Button type="submit" disabled={isPending}>
         {isPending ? "Signing in…" : "Sign in"}
       </Button>
+      <div className="relative my-1 text-center text-xs text-muted">
+        <span className="bg-bg px-2">or</span>
+      </div>
+      <GitHubAuthButton next={next} />
     </form>
   );
 }

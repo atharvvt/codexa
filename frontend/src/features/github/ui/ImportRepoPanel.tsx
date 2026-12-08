@@ -43,7 +43,8 @@ export function ImportRepoPanel({ open, onClose, onImported }: Props) {
       onClose();
       router.push(`/compiler/${project.id}`);
     } catch (err) {
-      setImportError(err instanceof ApiError ? err.message : "Import failed");
+      const msg = err instanceof ApiError ? err.message : "Import failed";
+      setImportError(msg);
     } finally {
       setPending(false);
     }

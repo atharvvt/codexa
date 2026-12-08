@@ -27,5 +27,8 @@ Use this file to record product/architecture choices as you make them.
 | 2026-12-07 | Execution retention | Clear `ip_hash` after 24h, delete rows after 30 days, via cron script | Worker later with Redis |
 | 2026-12-08 | GitHub Phase 3 slice | Connect OAuth App on existing accounts + import repos; email/password stays primary login | Sign in with GitHub and commit/push deferred. Tokens Fernet-encrypted; scopes `read:user repo` |
 | 2026-12-08 | GitHub OAuth start | Browser uses top-level `GET /github/connect?redirect=1` | Cross-origin `fetch` would not reliably set the API-origin state cookie on localhost |
+| 2026-12-08 | GitHub commit strategy | Git Data API (blobs → tree with `base_tree` → commit → update ref); delete remote text paths missing locally | Contents API too weak for multi-file workspace commits |
+| 2026-12-08 | Sign in with GitHub | Same OAuth App; intent cookie `login` vs `connect`; link/create user via `github_user_id` + email | Scopes `read:user user:email repo`. Password login still available for accounts with a password |
+| 2026-12-08 | Judge0 multi-file | Still deferred after GitHub workspace finish | Entrypoint-only Run remains |
 
 Production database host (Neon, RDS, DigitalOcean, or other managed PostgreSQL) is still open. Redis stays out until execution needs a queue. Production Judge0 should be self-hosted or a controlled CE instance — re-run language sync after switching.

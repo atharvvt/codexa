@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     github_client_secret: str | None = None
     github_oauth_redirect_uri: str = "http://localhost:8000/api/v1/github/callback"
     github_token_encryption_key: str | None = None
-    github_oauth_scopes: str = "read:user repo"
+    github_oauth_scopes: str = "read:user user:email repo"
     frontend_base_url: str = "http://localhost:3000"
 
     github_import_max_files: int = 80

@@ -20,3 +20,25 @@ export type GitHubImportInput = {
   branch?: string | null;
   path?: string | null;
 };
+
+export type GitHubChange = {
+  path: string;
+  status: "added" | "modified" | "deleted" | string;
+};
+
+export type GitHubChanges = {
+  branch: string;
+  base_sha: string | null;
+  changes: GitHubChange[];
+};
+
+export type GitHubCommitResult = {
+  sha: string;
+  branch: string;
+  html_url: string | null;
+};
+
+export type GitHubBranchResult = {
+  name: string;
+  sha: string;
+};

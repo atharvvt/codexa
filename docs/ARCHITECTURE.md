@@ -39,11 +39,11 @@
 | UI | Tailwind CSS + shadcn/ui | Consistent, fast to build |
 | Backend | Python + FastAPI | Execution proxy, projects API |
 | Database | PostgreSQL 15 + SQLAlchemy 2 + Alembic | Local Homebrew now; managed Postgres later |
-| Auth | FastAPI JWT + Argon2 in an httpOnly `codespace_session` cookie; GitHub **connect** OAuth App (not login yet) | Sessions stay on the API; JS never sees the token |
+| Auth | FastAPI JWT + Argon2 cookie session; GitHub connect **and** Sign in with GitHub | Sessions stay on the API; JS never sees the token |
 | File storage | PostgreSQL `project_files` now; S3-compatible later | Metadata stays in Postgres |
 | Execution | Judge0 | Self-host or CE API |
 | Cache / queues | Redis later | Not in the MVP; add with async execution |
-| GitHub | OAuth App connect + import now; App/commit later | Tokens encrypted at rest; never to browser |
+| GitHub | OAuth App: connect, import, commit/push, branch, create repo, Sign in | Tokens encrypted at rest; never to browser |
 | Hosting | Vercel (frontend) + cloud VM/container (API + Judge0) | Split concerns |
 
 ## Run flow (click Run)
@@ -72,12 +72,13 @@ For multi-file projects, Run sends the **entrypoint file** only. Judge0's multi-
 
 Public projects are readable by anyone via `GET /projects/{id}`; the frontend renders them at `/s/{id}` with a read-only editor and Run. `POST /projects/{id}/fork` copies a readable project into a new private project for the signed-in user. Shared content and output render only as React text nodes (no `dangerouslySetInnerHTML`).
 
-## GitHub connect + import
+## GitHub workspace
 
-1. Signed-in user opens `/projects` and clicks **Connect GitHub** → top-level navigation to `GET /api/v1/github/connect?redirect=1` (session cookie sent; state cookie set on the API origin) → GitHub authorize.
-2. GitHub redirects to `GET /api/v1/github/callback`; API validates state, exchanges code, Fernet-encrypts the token into `github_connections`, redirects to `/projects?github=connected`.
-3. **Import from GitHub** lists `/user/repos`, then `POST /github/import` creates a private `projects` row plus bulk `project_files` (size/count limits). Remote metadata is stored on the project for a later commit slice.
-4. Commit/push and Sign in with GitHub are not implemented yet.
+1. **Connect:** signed-in user → `GET /github/connect?redirect=1` → callback intent `connect` → upsert `github_connections` (+ `users.github_user_id`).
+2. **Sign in:** `/login` or `/signup` → `GET /github/login?redirect=1` → callback intent `login` → find/create user, set session cookie, upsert connection → `/projects?github=signed_in`.
+3. **Import:** `POST /github/import` creates a private project + files and stores `github_owner|repo|branch`.
+4. **Commit:** `GET …/changes` diffs local vs remote; `POST …/commit` uses the Git Data API (blobs/tree/commit/ref). Optional `POST …/branch` and `POST …/create-repo` for unlinked projects.
+5. **ZIP:** `GET /projects/{id}/zip` streams owned project files (no GitHub).
 
 ## Security baseline
 
@@ -106,12 +107,17 @@ Public projects are readable by anyone via `GET /projects/{id}`; the frontend re
 | `POST` | `/api/v1/projects/{id}/fork` | Copy a public/own project into my projects (sharing = making a project public) |
 | `POST` | `/api/v1/users/logout` | Clear the session cookie |
 | `GET` | `/api/v1/github/status` | Connection status (no tokens) |
-| `GET` | `/api/v1/github/connect` | Start OAuth (`?redirect=1` for browsers) |
+| `GET` | `/api/v1/github/connect` | Link GitHub on an existing account |
+| `GET` | `/api/v1/github/login` | Sign in with GitHub |
 | `GET` | `/api/v1/github/callback` | OAuth callback → frontend redirect |
 | `DELETE` | `/api/v1/github/connection` | Disconnect |
 | `GET` | `/api/v1/github/repos` | List importable repos |
 | `POST` | `/api/v1/github/import` | Import repo/path into a project |
-| `POST` | `/api/v1/github/commit` | Commit & push (not built yet) |
+| `GET` | `/api/v1/github/projects/{id}/changes` | Diff vs remote |
+| `POST` | `/api/v1/github/projects/{id}/commit` | Commit & push |
+| `POST` | `/api/v1/github/projects/{id}/branch` | Create branch |
+| `POST` | `/api/v1/github/projects/{id}/create-repo` | Create repo + initial push |
+| `GET` | `/api/v1/projects/{id}/zip` | Download project ZIP |
 
 Exact paths may live under Next.js route handlers that proxy to FastAPI, or FastAPI may be the sole API — decide at scaffolding time.
 

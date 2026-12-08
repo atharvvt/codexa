@@ -1,6 +1,9 @@
 import { apiRequest } from "@/shared/api/client";
 import { env } from "@/shared/config/env";
 import type {
+  GitHubBranchResult,
+  GitHubChanges,
+  GitHubCommitResult,
   GitHubImportInput,
   GitHubRepo,
   GitHubStatus,
@@ -14,6 +17,12 @@ export const githubApi = {
   connectRedirectUrl: () =>
     `${env.apiBaseUrl}/api/v1/github/connect?redirect=1`,
 
+  loginRedirectUrl: (next?: string) => {
+    const params = new URLSearchParams({ redirect: "1" });
+    if (next) params.set("next", next);
+    return `${env.apiBaseUrl}/api/v1/github/login?${params.toString()}`;
+  },
+
   disconnect: () =>
     apiRequest<void>("/api/v1/github/connection", { method: "DELETE" }),
 
@@ -26,5 +35,32 @@ export const githubApi = {
     apiRequest<Project>("/api/v1/github/import", {
       method: "POST",
       body: JSON.stringify(input),
+    }),
+
+  listChanges: (projectId: string) =>
+    apiRequest<GitHubChanges>(`/api/v1/github/projects/${projectId}/changes`),
+
+  commit: (projectId: string, payload: { message: string; branch?: string | null }) =>
+    apiRequest<GitHubCommitResult>(`/api/v1/github/projects/${projectId}/commit`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  createBranch: (
+    projectId: string,
+    payload: { name: string; checkout?: boolean },
+  ) =>
+    apiRequest<GitHubBranchResult>(`/api/v1/github/projects/${projectId}/branch`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  createRepo: (
+    projectId: string,
+    payload: { name: string; private?: boolean; description?: string | null },
+  ) =>
+    apiRequest<Project>(`/api/v1/github/projects/${projectId}/create-repo`, {
+      method: "POST",
+      body: JSON.stringify(payload),
     }),
 };

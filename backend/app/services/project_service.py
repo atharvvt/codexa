@@ -1,5 +1,7 @@
 """Project CRUD with ownership checks on every private operation."""
 
+import io
+import zipfile
 from uuid import UUID
 
 from fastapi import HTTPException, status
@@ -137,6 +139,16 @@ class ProjectService:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File not found")
         project.files.remove(project_file)
         return self.repo.save(project)
+
+    def zip_bytes(self, user: User, project_id: UUID) -> tuple[str, bytes]:
+        project = self._owned(user, project_id)
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for f in project.files:
+                path = f.file_path.strip().lstrip("/") or f.file_name
+                archive.writestr(path, f.content or "")
+        safe = "".join(c if c.isalnum() or c in "-_." else "-" for c in project.name)[:80] or "project"
+        return f"{safe}.zip", buffer.getvalue()
 
     def _require(self, project_id: UUID) -> Project:
         project = self.repo.get(project_id)

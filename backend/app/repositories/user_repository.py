@@ -19,8 +19,21 @@ class UserRepository:
         statement = select(User).where(func.lower(User.email) == email.lower())
         return self.db.scalar(statement)
 
+    def get_by_github_user_id(self, github_user_id: int) -> User | None:
+        statement = select(User).where(User.github_user_id == github_user_id)
+        return self.db.scalar(statement)
+
+    def get_by_username(self, username: str) -> User | None:
+        statement = select(User).where(func.lower(User.username) == username.lower())
+        return self.db.scalar(statement)
+
     def add(self, user: User) -> User:
         self.db.add(user)
+        self.db.commit()
+        self.db.refresh(user)
+        return user
+
+    def save(self, user: User) -> User:
         self.db.commit()
         self.db.refresh(user)
         return user

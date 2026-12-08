@@ -60,7 +60,7 @@ Goal: Anyone can open the site and run code without signup.
 - [x] Stdin saved with the project
 - [x] httpOnly cookie session (no token in localStorage) + logout endpoint
 - [x] Execution log retention script (24h IP hash, 30-day rows)
-- [ ] Google/GitHub OAuth (replace or complement email/password)
+- [x] GitHub OAuth complement (Sign in with GitHub + Connect); Google still later
 
 **Exit criteria:** Logged-in user returns days later and recovers last project.
 
@@ -68,17 +68,18 @@ Goal: Anyone can open the site and run code without signup.
 
 ## Phase 3 — GitHub workspace
 
-**Status: connect + import done (2026-12-08); commit/push next**
+**Status: GitHub workspace done (2026-12-08); Judge0 multi-file deferred**
 
 - [x] Connect GitHub (OAuth App) on an existing account
 - [x] Import repositories (list + import into private project)
 - [x] Browse repo files (via imported multi-file project editor)
 - [x] Multi-file editing (done in Phase 2 for cloud projects)
+- [x] Commit + push with preview / create branch
+- [x] Create repo from project
+- [x] Download ZIP
+- [x] Sign in with GitHub (account create/link)
 - [ ] Judge0 multi-file runs (language 89 zip) so imports across files work
-- [ ] Commit + push / create branch
-- [ ] Create repo from project
-- [ ] Download ZIP
-- [ ] Sign in with GitHub (account create/link)
+- [ ] Google/GitHub OAuth as the only login (email/password still available)
 
 ---
 

@@ -6,4 +6,5 @@ export { LoginForm } from "@/features/auth/ui/LoginForm";
 export { SignupForm } from "@/features/auth/ui/SignupForm";
 export { ProtectedRoute } from "@/features/auth/ui/ProtectedRoute";
 export { AuthNav } from "@/features/auth/ui/AuthNav";
+export { GitHubAuthButton } from "@/features/auth/ui/GitHubAuthButton";
 export type { User, LoginCredentials, SignupCredentials } from "@/features/auth/domain/types";

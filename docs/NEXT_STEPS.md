@@ -101,15 +101,15 @@ Completed:
 
 ---
 
-## Step H — Phase 3 GitHub (in progress)
+## Step H — Phase 3 GitHub workspace
 
-**Status: connect + import done (2026-12-08)**
+**Status: GitHub workspace done (2026-12-08); Judge0 multi-file deferred**
 
 1. [x] Connect GitHub OAuth App on an existing CodeSpace account (`github_connections`, Fernet token encryption)
 2. [x] List accessible repos + import into a private multi-file project (`POST /github/import`)
-3. [ ] Commit / push with preview UI
-4. [ ] Sign in with GitHub (account create/link)
-5. [ ] Create branch / create repo / download ZIP
+3. [x] Commit / push with preview UI (`GET/POST …/changes|commit`)
+4. [x] Sign in with GitHub (account create/link; `users.github_user_id`)
+5. [x] Create branch / create repo / download ZIP
 6. [ ] Judge0 multi-file mode (language 89 zip) so imports across files run
 
 ## Step I — Later
@@ -133,7 +133,7 @@ A Frontend structure + shared API
         → E Auth pages
           → F Projects dashboard + auto-save      (done)
             → G Share links, multi-file, cookie auth (done)
-              → H GitHub connect+import (done); commit next
+              → H GitHub workspace (done); Judge0 multi-file next
                 → I Ads / Pro
 ```
 

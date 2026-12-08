@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authApi } from "@/features/auth/data/authApi";
 import { useAuth } from "@/features/auth/application/AuthProvider";
+import { GitHubAuthButton } from "@/features/auth/ui/GitHubAuthButton";
 import { PasswordInput } from "@/features/auth/ui/PasswordInput";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
@@ -65,6 +66,10 @@ export function SignupForm() {
       <Button type="submit" disabled={isPending}>
         {isPending ? "Creating account…" : "Create account"}
       </Button>
+      <div className="relative my-1 text-center text-xs text-muted">
+        <span className="bg-bg px-2">or</span>
+      </div>
+      <GitHubAuthButton next="/projects" label="Continue with GitHub" />
     </form>
   );
 }

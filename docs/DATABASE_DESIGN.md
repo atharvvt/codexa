@@ -8,7 +8,7 @@ ORM: SQLAlchemy 2. Migrations: Alembic. Driver: psycopg 3. Application role: `co
 
 | Table | Purpose |
 | ----- | ------- |
-| `users` | Accounts. Argon2 `password_hash`, nullable for future OAuth-only users |
+| `users` | Accounts. Argon2 `password_hash` (nullable for GitHub-only users), optional unique `github_user_id` |
 | `languages` | Platform `id` + `slug`; `judge0_language_id` is a provider mapping |
 | `projects` | Owner, default language, `private` or `public`, nullable `stdin` text (≤ 16000 chars via API; migration `d4a7b2e9c1f3`); optional `github_owner` / `github_repo` / `github_branch` after import |
 | `project_files` | Path and source content. Unique `(project_id, file_path)` |
@@ -78,6 +78,7 @@ Run it daily from cron or launchd (see `backend/README.md`). It moves into a wor
 | `c3f8e9a1b2d4` | Nullable `executions.user_id` + `ip_hash` (anonymous runs) |
 | `d4a7b2e9c1f3` | `projects.stdin` |
 | `e5b8c3f0a2d1` | `github_connections` + `projects.github_owner|repo|branch` |
+| `f6c9d1e2a3b4` | `users.github_user_id` (unique, nullable) |
 
 ## Follow-ups
 
