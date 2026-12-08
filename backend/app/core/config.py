@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     execute_max_stdin_bytes: int = 16_000
     execute_max_output_chars: int = 32_000
     execute_rate_limit_per_minute: int = 20
+    # Multi-file Judge0 (language 89) archive limits
+    execute_max_files: int = 80
+    execute_max_file_bytes: int = 256 * 1024
+    execute_max_total_bytes: int = 1 * 1024 * 1024
 
     # ip_hash only backs the per-minute rate limit, so it is cleared long before rows expire.
     execution_retention_days: int = 30

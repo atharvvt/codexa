@@ -35,6 +35,9 @@ type Props = {
   editorKey?: string;
   /** Source sent on Run. Defaults to the editor content; projects pass the entrypoint. */
   runSource?: string;
+  /** Full project tree for multi-file Judge0 runs (2+ files). */
+  runFiles?: { path: string; content: string }[];
+  entryPath?: string;
   lockLanguage?: boolean;
   readOnly?: boolean;
   onSourceChange?: (source: string) => void;
@@ -49,6 +52,7 @@ type Props = {
   tabs?: EditorTab[];
   activeTabId?: string;
   onSelectTab?: (id: string) => void;
+  onCloseTab?: (id: string) => void;
   onAddTab?: (name: string) => void;
   /** Replaces the default single-file explorer. */
   explorer?: React.ReactNode;
@@ -62,6 +66,8 @@ export function CompilerWorkspace({
   value,
   editorKey,
   runSource,
+  runFiles,
+  entryPath,
   lockLanguage = false,
   readOnly = false,
   onSourceChange,
@@ -74,6 +80,7 @@ export function CompilerWorkspace({
   tabs,
   activeTabId,
   onSelectTab,
+  onCloseTab,
   onAddTab,
   explorer,
   status,
@@ -119,6 +126,8 @@ export function CompilerWorkspace({
         source: sourceToRun,
         stdin: stdin || undefined,
         project_id: projectId,
+        files: runFiles && runFiles.length >= 2 ? runFiles : undefined,
+        entry_path: runFiles && runFiles.length >= 2 ? entryPath : undefined,
       });
     } catch {
       // surfaced through useRunCode
@@ -142,6 +151,7 @@ export function CompilerWorkspace({
                   tabs={editorTabs}
                   activeId={activeTabId ?? editorTabs[0]?.id}
                   onSelect={onSelectTab}
+                  onClose={onCloseTab}
                   onAdd={onAddTab}
                   pending={status?.pending}
                 />
@@ -162,7 +172,13 @@ export function CompilerWorkspace({
                   onClick={onRun}
                   disabled={isRunning || isLoading || !sourceToRun.trim()}
                   className="min-w-[72px]"
-                  title={runSource !== undefined ? "Runs the entrypoint file" : undefined}
+                  title={
+                    runFiles && runFiles.length >= 2
+                      ? "Runs the project (entrypoint + other files)"
+                      : runSource !== undefined
+                        ? "Runs the entrypoint file"
+                        : undefined
+                  }
                 >
                   <Play className={cn("h-3.5 w-3.5", isRunning && "animate-pulse")} />
                   {isRunning ? "Running" : "Run"}

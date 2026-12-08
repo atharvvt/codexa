@@ -102,6 +102,11 @@ function ProjectEditor({
       value={activeFile.content}
       editorKey={`${project.id}/${activeFile.id}/${activeFile.file_path}`}
       runSource={entryFile.content}
+      runFiles={workspace.files.map((f) => ({
+        path: f.file_path,
+        content: f.content,
+      }))}
+      entryPath={entryFile.file_path}
       onSourceChange={(content) => workspace.setContent(activeFile.id, content)}
       initialStdin={project.stdin ?? ""}
       onStdinChange={isOwner ? workspace.setStdin : undefined}
@@ -110,13 +115,14 @@ function ProjectEditor({
       projectId={project.id}
       rootName={project.name}
       fileName={activeFile.file_path}
-      tabs={workspace.files.map((f) => ({
+      tabs={workspace.openFiles.map((f) => ({
         id: f.id,
         label: tabLabel(f, workspace.files),
         isEntry: f.is_entrypoint,
       }))}
       activeTabId={activeFile.id}
       onSelectTab={workspace.setActiveId}
+      onCloseTab={workspace.closeTab}
       onAddTab={isOwner ? (name) => void workspace.addFile(name) : undefined}
       explorer={
         <ProjectExplorer

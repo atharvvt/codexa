@@ -58,7 +58,7 @@
 
 **Hard rule:** Browser never calls Judge0 with platform credentials.
 
-For multi-file projects, Run sends the **entrypoint file** only. Judge0's multi-file mode is deferred.
+For multi-file projects (2+ files), the frontend sends `files` + `entry_path`. The backend builds a zip with generated `compile`/`run` scripts and submits Judge0 **language 89** (`additional_files`). Single-file / playground Run still uses the mapped language ID and `source_code`.
 
 ## Session flow (cookie auth)
 

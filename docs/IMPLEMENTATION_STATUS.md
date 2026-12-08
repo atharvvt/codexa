@@ -13,7 +13,7 @@ This is the ground truth for what exists in the repo **right now**. Read this be
 | Phase 0 — Foundation | **Done** |
 | Phase 1 — Working compiler (Monaco + Judge0 Run) | **Done** (theme toggle, responsive layout) |
 | Phase 2 — Accounts / cloud UX | **Done**: cloud save, share links + fork, multi-file projects, stdin per project, httpOnly cookie sessions, execution-log retention |
-| Phase 3 — GitHub workspace | **GitHub workspace done** (connect, import, commit/push, branch, create repo, ZIP, Sign in with GitHub); Judge0 multi-file deferred |
+| Phase 3 — GitHub workspace | **Done** (connect, import, commit/push, branch, create repo, ZIP, Sign in with GitHub, Judge0 multi-file Run) |
 | Phase 4 — Monetization | Docs only |
 | Phase 5 — Advanced | Not started |
 
@@ -39,14 +39,15 @@ This is the ground truth for what exists in the repo **right now**. Read this be
 
 | Piece | Location |
 | ----- | -------- |
-| Judge0 client | `app/services/judge0.py` |
+| Judge0 client | `app/services/judge0.py` (single-file + language 89 `additional_files`) |
+| Multi-file zip | `app/services/multifile_run.py` (path validation + per-slug compile/run scripts) |
 | Language sync | `app/services/language_sync.py` + `python -m app.scripts.sync_languages` |
 | Execute service | `app/services/execution_service.py` |
-| Route | `POST /api/v1/execute` (`app/api/v1/execute.py`) |
+| Route | `POST /api/v1/execute` (`app/api/v1/execute.py`); optional `files` + `entry_path` |
 | Anonymous runs | `executions.user_id` nullable; `ip_hash` for rate limits |
 | Public languages | `GET /api/v1/languages` omits Judge0 IDs |
 
-**Verified:** Python `print("hi")` → stdout `hi\n`, status `completed`, DB row with `user_id IS NULL`.
+**Verified:** Python `print("hi")` → stdout `hi\n`, status `completed`, DB row with `user_id IS NULL`. Multi-file: 2+ `files` → Judge0 language 89.
 
 **Sync after changing Judge0 URL:**
 
@@ -99,8 +100,7 @@ cd backend && source .venv/bin/activate && python -m app.scripts.sync_languages
 
 - Self-hosted Judge0 Docker Compose
 - Redis queue / workers (retention runs as a cron script for now)
-- Judge0 multi-file mode (Run executes only the entrypoint file)
-- Judge0 multi-file mode (language 89)
+- Full build systems in multi-file Run (CMake, Maven, npm install); Go multi-module / binary assets
 - Google OAuth, subscriptions
 
 ---
@@ -117,7 +117,7 @@ src/features/auth|compiler|projects|github|dashboard
 | ----- | ------ |
 | `/` | Landing |
 | `/compiler` | Anonymous playground: Monaco, language select, stdin, Run, theme toggle. Signed-in users get **Save** (creates a project) and a **Continue** link to the last opened project |
-| `/compiler/[projectId]` | Multi-file project: tabs + project explorer (add, rename, delete, set entrypoint), per-file auto-save 1s after typing stops, stdin saved with the project, **Share** button (owner) or **Copy to my projects** (others). Run always executes the entrypoint file |
+| `/compiler/[projectId]` | Multi-file project: tabs + project explorer (add, rename, delete, set entrypoint), per-file auto-save 1s after typing stops, stdin saved with the project, **Share** button (owner) or **Copy to my projects** (others). Run sends all files when 2+ exist (Judge0 language 89) |
 | `/s/[projectId]` | Public share page with a minimal header: read-only editor, all files, saved stdin (editable locally), Run, **Copy to my projects** (signed-out users go to `/login?next=/s/{id}`). Private/missing → "This project is private or doesn't exist." |
 | `/login`, `/signup` | Working |
 | `/projects` | Protected list with rename, public/private toggle, delete; **Connect GitHub** / **Import from GitHub** panel |
@@ -156,6 +156,8 @@ src/features/auth|compiler|projects|github|dashboard
 **Verified (Phase 3 connect+import, 2026-12-08):** Migration `e5b8c3f0a2d1`; GitHub status/connect/callback/repos/import routes registered; tokens absent from status JSON; invalid callback state redirects with `github=error`; connect without OAuth env → 503. Full browser OAuth requires a GitHub OAuth App in `.env`. `tsc --noEmit` and `eslint .` clean.
 
 **Verified (Phase 3 GitHub finish, 2026-12-08):** Migration `f6c9d1e2a3b4`; routes for login, changes, commit, branch, create-repo, zip registered in OpenAPI; `tsc --noEmit` and `eslint .` clean. End-to-end commit/create-repo needs a live GitHub OAuth token with `repo` (+ `user:email` after re-connect).
+
+**Verified (Judge0 multi-file Run, 2026-12-08):** CE lists language 89; Python/JS/C two-file zips complete via Judge0; `POST /execute` with `files` returns multi-file stdout; path traversal rejected; single-file execute unchanged; `tsc --noEmit` and `eslint .` clean.
 
 ---
 

@@ -17,7 +17,8 @@ from app.models.project import Project
 from app.models.user import User
 from app.repositories.execution_repository import ExecutionRepository
 from app.schemas.execution import ExecuteRequest, ExecuteResponse
-from app.services.judge0 import Judge0Error, get_judge0_client
+from app.services.judge0 import JUDGE0_MULTIFILE_LANGUAGE_ID, Judge0Error, get_judge0_client
+from app.services.multifile_run import RunFile, build_additional_files_b64
 
 
 class ExecutionService:
@@ -41,10 +42,6 @@ class ExecutionService:
                 detail="Code execution is not configured",
             )
 
-        source_bytes = len(payload.source.encode("utf-8"))
-        if source_bytes > settings.execute_max_source_bytes:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Source too large")
-
         stdin = payload.stdin or ""
         if len(stdin.encode("utf-8")) > settings.execute_max_stdin_bytes:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Stdin too large")
@@ -54,6 +51,33 @@ class ExecutionService:
         self._enforce_rate_limit(user=user, ip_hash=ip_hash)
 
         project_id = self._resolve_project_id(payload.project_id, user)
+        use_multifile = payload.files is not None and len(payload.files) >= 2
+
+        if use_multifile:
+            run_files = [RunFile(path=f.path, content=f.content) for f in payload.files or []]
+            entry_path = (payload.entry_path or "").strip() or self._infer_entry_path(
+                run_files, payload.source
+            )
+            additional_files_b64 = build_additional_files_b64(
+                language_slug=language.slug,
+                files=run_files,
+                entry_path=entry_path,
+            )
+            snapshot = {
+                "mode": "multifile",
+                "entry_path": entry_path,
+                "files": [{"path": f.path, "content": f.content} for f in run_files],
+            }
+            judge0_language_id = JUDGE0_MULTIFILE_LANGUAGE_ID
+            source_for_judge0: str | None = None
+        else:
+            source_bytes = len(payload.source.encode("utf-8"))
+            if source_bytes > settings.execute_max_source_bytes:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Source too large")
+            additional_files_b64 = None
+            snapshot = {"files": [{"path": "main", "content": payload.source}]}
+            judge0_language_id = language.judge0_language_id
+            source_for_judge0 = payload.source
 
         execution = Execution(
             project_id=project_id,
@@ -62,15 +86,21 @@ class ExecutionService:
             status="queued",
             ip_hash=ip_hash,
             stdin=stdin or None,
-            source_snapshot={"files": [{"path": "main", "content": payload.source}]},
+            source_snapshot=snapshot,
         )
         execution = self.repo.add(execution)
 
         try:
-            result = get_judge0_client().create_submission(
-                language_id=language.judge0_language_id,
-                source=payload.source,
+            client = get_judge0_client()
+            if use_multifile and not client.supports_multifile():
+                raise Judge0Error(
+                    "Multi-file execution is not available on this Judge0 host (language 89 missing)"
+                )
+            result = client.create_submission(
+                language_id=judge0_language_id,
+                source=source_for_judge0,
                 stdin=stdin or None,
+                additional_files_b64=additional_files_b64,
             )
         except Judge0Error as exc:
             execution.status = "failed"
@@ -97,6 +127,13 @@ class ExecutionService:
         self.db.commit()
         self.db.refresh(execution)
         return self._to_response(execution, language.slug)
+
+    @staticmethod
+    def _infer_entry_path(files: list[RunFile], source: str) -> str:
+        for item in files:
+            if item.content == source:
+                return item.path
+        return files[0].path
 
     def _language_by_slug(self, slug: str) -> Language:
         language = self.db.scalar(

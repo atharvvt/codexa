@@ -68,7 +68,7 @@ Goal: Anyone can open the site and run code without signup.
 
 ## Phase 3 — GitHub workspace
 
-**Status: GitHub workspace done (2026-12-08); Judge0 multi-file deferred**
+**Status: done (2026-12-08)**
 
 - [x] Connect GitHub (OAuth App) on an existing account
 - [x] Import repositories (list + import into private project)
@@ -78,7 +78,7 @@ Goal: Anyone can open the site and run code without signup.
 - [x] Create repo from project
 - [x] Download ZIP
 - [x] Sign in with GitHub (account create/link)
-- [ ] Judge0 multi-file runs (language 89 zip) so imports across files work
+- [x] Judge0 multi-file runs (language 89 zip + compile/run scripts when 2+ files)
 - [ ] Google/GitHub OAuth as the only login (email/password still available)
 
 ---

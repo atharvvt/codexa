@@ -93,7 +93,7 @@ Completed:
 **Status: done (2026-12-07)**
 
 1. [x] Share links: `/s/[projectId]` read-only public page, Share button (confirm → public → copy link), `POST /projects/{id}/fork` + "Copy to my projects". Everything renders as React text (no `dangerouslySetInnerHTML`).
-2. [x] Multi-file projects: tabs + explorer (add, rename, delete, set entrypoint), per-file auto-save. Run executes the entrypoint only.
+2. [x] Multi-file projects: tabs + explorer (add, rename, delete, set entrypoint), per-file auto-save. (Multi-file Judge0 Run landed in Step H.)
 3. [x] Stdin saved with the project (`projects.stdin`, migration `d4a7b2e9c1f3`, debounced PATCH).
 4. [x] JWT moved from localStorage to the httpOnly `codespace_session` cookie; `POST /users/logout`.
 5. [x] Execution log retention: `python -m app.scripts.prune_executions` (24h `ip_hash`, 30-day rows) run by cron.
@@ -103,14 +103,14 @@ Completed:
 
 ## Step H — Phase 3 GitHub workspace
 
-**Status: GitHub workspace done (2026-12-08); Judge0 multi-file deferred**
+**Status: done (2026-12-08)**
 
 1. [x] Connect GitHub OAuth App on an existing CodeSpace account (`github_connections`, Fernet token encryption)
 2. [x] List accessible repos + import into a private multi-file project (`POST /github/import`)
 3. [x] Commit / push with preview UI (`GET/POST …/changes|commit`)
 4. [x] Sign in with GitHub (account create/link; `users.github_user_id`)
 5. [x] Create branch / create repo / download ZIP
-6. [ ] Judge0 multi-file mode (language 89 zip) so imports across files run
+6. [x] Judge0 multi-file mode (language 89 zip + compile/run scripts) when Run sends 2+ files
 
 ## Step I — Later
 
@@ -133,7 +133,7 @@ A Frontend structure + shared API
         → E Auth pages
           → F Projects dashboard + auto-save      (done)
             → G Share links, multi-file, cookie auth (done)
-              → H GitHub workspace (done); Judge0 multi-file next
+              → H GitHub workspace + Judge0 multi-file (done)
                 → I Ads / Pro
 ```
 

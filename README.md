@@ -4,7 +4,7 @@ Multi-language online developer playground: run code in the browser, save to the
 
 ## Status (2026-12-08)
 
-**Phases 1–3 GitHub workspace are done locally.** Anyone can run code on `/compiler` without signing up. Signed-in users can save multi-file projects, share `/s/[id]`, Sign in / Connect with GitHub, import repos, commit/push with preview, create branches/repos, and download ZIPs. Sessions use an httpOnly cookie. Next: Judge0 multi-file runs, then monetization.
+**Phases 1–3 are done locally.** Anyone can run code on `/compiler` without signing up. Signed-in users can save multi-file projects (Run includes all files via Judge0 language 89), share `/s/[id]`, Sign in / Connect with GitHub, import repos, commit/push with preview, create branches/repos, and download ZIPs. Sessions use an httpOnly cookie. Next: monetization (Phase 4).
 
 See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) and [`docs/NEXT_STEPS.md`](docs/NEXT_STEPS.md).
 
@@ -19,10 +19,10 @@ See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) and [`docs/
 | Language sync CLI | Yes | — |
 | `/compiler` Monaco + Run + theme toggle | Yes | — |
 | Cloud save, auto-save, continue, project actions | Yes | — |
-| Multi-file projects + saved stdin | Yes | Judge0 multi-file runs (Run uses the entrypoint) |
+| Multi-file projects + saved stdin + Judge0 multi-file Run | Yes | CMake/Maven/npm / multi-module Go |
 | Share links (`/s/[id]`) + fork | Yes | — |
 | Login/signup + Sign in with GitHub (httpOnly cookie) | Yes | Google OAuth |
-| GitHub connect, import, commit/push, branch, create repo, ZIP | Yes | Judge0 multi-file runs |
+| GitHub connect, import, commit/push, branch, create repo, ZIP | Yes | — |
 | Execution log retention script | Yes | Background worker |
 
 ## Docs

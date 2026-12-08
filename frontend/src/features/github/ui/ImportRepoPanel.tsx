@@ -56,7 +56,7 @@ export function ImportRepoPanel({ open, onClose, onImported }: Props) {
         <div>
           <h2 className="text-sm font-medium text-fg">Import from GitHub</h2>
           <p className="mt-0.5 text-xs text-muted">
-            Creates a private CodeSpace project. Run still uses the entrypoint file only.
+            Creates a private CodeSpace project. Run includes all project files when there are two or more.
           </p>
         </div>
         <Button type="button" variant="ghost" size="sm" onClick={onClose}>

@@ -20,7 +20,7 @@ Use this file to record product/architecture choices as you make them.
 | 2026-12-07 | Anonymous compiler route | `/compiler` stays public | `/projects` + `/dashboard` protected |
 | 2026-12-07 | Visual design | IDE-style workspace, dark by default, lime accent | Activity bar, explorer, file tab, input/output side panels, status bar. Simplified from an IDE reference |
 | 2026-12-07 | Theming | App-wide `dark` class + CSS variable tokens (`bg`, `surface`, `elevated`, `line`, `fg`, `muted`, `accent`) | One toggle themes the page and Monaco. Use tokens instead of hard-coded `zinc-*` colors |
-| 2026-12-07 | Multi-file Run | Run executes the entrypoint file only | Judge0 multi-file mode (language 89 zip + compile/run scripts) deferred. Other files are editable and saved but not imported at run time |
+| 2026-12-07 | Multi-file Run | (superseded 2026-12-08) Entrypoint-only | Replaced by language 89 when 2+ files |
 | 2026-12-07 | Session storage | httpOnly `codespace_session` cookie (SameSite=Lax) replaces localStorage JWT | Bearer header still accepted for `/docs`/API clients. `COOKIE_SECURE=true` in production |
 | 2026-12-07 | Sharing | Share = make project public + `/s/{id}` link; fork creates a private copy | No separate share-token table; private projects stay 404 to others |
 | 2026-12-07 | Stdin persistence | Nullable `projects.stdin` column | Simpler than a magic file; copied on fork |
@@ -29,6 +29,6 @@ Use this file to record product/architecture choices as you make them.
 | 2026-12-08 | GitHub OAuth start | Browser uses top-level `GET /github/connect?redirect=1` | Cross-origin `fetch` would not reliably set the API-origin state cookie on localhost |
 | 2026-12-08 | GitHub commit strategy | Git Data API (blobs → tree with `base_tree` → commit → update ref); delete remote text paths missing locally | Contents API too weak for multi-file workspace commits |
 | 2026-12-08 | Sign in with GitHub | Same OAuth App; intent cookie `login` vs `connect`; link/create user via `github_user_id` + email | Scopes `read:user user:email repo`. Password login still available for accounts with a password |
-| 2026-12-08 | Judge0 multi-file | Still deferred after GitHub workspace finish | Entrypoint-only Run remains |
+| 2026-12-08 | Judge0 multi-file | Language 89 when client sends 2+ files; generated compile/run scripts per slug | Single-file / playground still uses mapped language IDs. Client sends in-memory files (unsaved edits). Limits: no CMake/Maven/npm; Go same-package; no binaries |
 
 Production database host (Neon, RDS, DigitalOcean, or other managed PostgreSQL) is still open. Redis stays out until execution needs a queue. Production Judge0 should be self-hosted or a controlled CE instance — re-run language sync after switching.

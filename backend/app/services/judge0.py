@@ -10,6 +10,8 @@ import httpx
 
 from app.core.config import settings
 
+JUDGE0_MULTIFILE_LANGUAGE_ID = 89
+
 
 @dataclass(frozen=True)
 class Judge0Language:
@@ -82,18 +84,32 @@ class Judge0Client:
             payload = response.json()
         return [Judge0Language(id=int(item["id"]), name=str(item["name"])) for item in payload]
 
+    def supports_multifile(self) -> bool:
+        try:
+            return any(lang.id == JUDGE0_MULTIFILE_LANGUAGE_ID for lang in self.list_languages())
+        except Exception as exc:
+            raise Judge0Error(f"Could not list Judge0 languages: {exc}") from exc
+
     def create_submission(
         self,
         *,
         language_id: int,
-        source: str,
+        source: str | None = None,
         stdin: str | None = None,
+        additional_files_b64: str | None = None,
     ) -> Judge0Result:
         body: dict[str, Any] = {
             "language_id": language_id,
-            "source_code": source,
             "stdin": stdin or "",
         }
+        if additional_files_b64 is not None:
+            # Multi-file program (language 89): zip goes in additional_files; source_code omitted.
+            body["additional_files"] = additional_files_b64
+        else:
+            if source is None:
+                raise Judge0Error("source_code is required for single-file submissions")
+            body["source_code"] = source
+
         with httpx.Client(timeout=30.0) as client:
             response = client.post(
                 f"{self.base_url}/submissions",

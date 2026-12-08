@@ -20,9 +20,32 @@ function pickEntry(files: ProjectFile[]): ProjectFile | undefined {
  */
 export function useProjectFiles(project: Project, canEdit: boolean) {
   const [files, setFiles] = useState<ProjectFile[]>(project.files);
-  const [activeId, setActiveId] = useState<string | undefined>(pickEntry(project.files)?.id);
+  const [activeId, setActiveIdState] = useState<string | undefined>(pickEntry(project.files)?.id);
+  /** Tabs currently open in the editor bar (subset of files; close does not delete). */
+  const [openIds, setOpenIds] = useState<string[]>(() => project.files.map((f) => f.id));
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [actionError, setActionError] = useState<string | null>(null);
+
+  function setActiveId(id: string | undefined) {
+    if (id) {
+      setOpenIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    }
+    setActiveIdState(id);
+  }
+
+  function closeTab(id: string) {
+    setOpenIds((prev) => {
+      if (prev.length <= 1) return prev;
+      const index = prev.indexOf(id);
+      if (index < 0) return prev;
+      const next = prev.filter((x) => x !== id);
+      if (activeId === id) {
+        const fallback = next[Math.min(index, next.length - 1)] ?? next[0];
+        setActiveIdState(fallback);
+      }
+      return next;
+    });
+  }
 
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const pending = useRef(new Map<string, () => Promise<unknown>>());
@@ -112,7 +135,10 @@ export function useProjectFiles(project: Project, canEdit: boolean) {
       projectApi.addFile(project.id, { file_name, file_path }),
     );
     const created = next?.files.find((f) => f.file_path === file_path);
-    if (created) setActiveId(created.id);
+    if (created) {
+      setOpenIds((prev) => (prev.includes(created.id) ? prev : [...prev, created.id]));
+      setActiveIdState(created.id);
+    }
   }
 
   async function renameFile(fileId: string, name: string) {
@@ -139,7 +165,16 @@ export function useProjectFiles(project: Project, canEdit: boolean) {
     timers.current.delete(fileId);
     pending.current.delete(fileId);
     const next = await act(() => projectApi.removeFile(project.id, fileId));
-    if (next && activeId === fileId) setActiveId(pickEntry(next.files)?.id);
+    if (!next) return;
+    setOpenIds((prev) => {
+      const remaining = prev.filter((id) => next.files.some((f) => f.id === id));
+      if (remaining.length > 0) return remaining;
+      const fallback = pickEntry(next.files)?.id;
+      return fallback ? [fallback] : [];
+    });
+    if (activeId === fileId) {
+      setActiveIdState(pickEntry(next.files)?.id);
+    }
   }
 
   async function setEntrypoint(fileId: string) {
@@ -148,12 +183,17 @@ export function useProjectFiles(project: Project, canEdit: boolean) {
 
   const activeFile = files.find((f) => f.id === activeId) ?? pickEntry(files);
   const entryFile = pickEntry(files);
+  const openFiles = openIds
+    .map((id) => files.find((f) => f.id === id))
+    .filter((f): f is ProjectFile => Boolean(f));
 
   return {
     files,
+    openFiles,
     activeFile,
     entryFile,
     setActiveId,
+    closeTab,
     setContent,
     setStdin,
     addFile,
