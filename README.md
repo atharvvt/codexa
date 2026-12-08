@@ -2,9 +2,9 @@
 
 Multi-language online developer playground: run code in the browser, save to the cloud, and work with GitHub — built as a product, not just a compiler demo.
 
-## Status (2026-12-07)
+## Status (2026-12-08)
 
-**Phases 1 and 2 are done locally.** Anyone can run code on `/compiler` without signing up. Signed-in users can save projects with multiple files and saved stdin, reopen them at `/compiler/[projectId]` with auto-save, and share a public link (`/s/[projectId]`) that others can run and copy into their own account. Sessions use an httpOnly cookie. Next: GitHub OAuth and the GitHub workspace (Phase 3).
+**Phases 1–2 and the Phase 3 connect+import slice are done locally.** Anyone can run code on `/compiler` without signing up. Signed-in users can save multi-file projects, share `/s/[id]`, connect a GitHub OAuth App account, and import a repo into CodeSpace. Sessions use an httpOnly cookie. Next: GitHub commit/push and Sign in with GitHub.
 
 See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) and [`docs/NEXT_STEPS.md`](docs/NEXT_STEPS.md).
 
@@ -13,15 +13,16 @@ See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) and [`docs/
 | Area | Done | Not done |
 | ---- | ---- | -------- |
 | Docs + Cursor rules | Yes | — |
-| Postgres 15 + MVP tables | Yes | GitHub/subscription tables |
-| Auth + project/file CRUD | Yes | OAuth |
+| Postgres 15 + MVP tables | Yes | Subscription tables |
+| Auth + project/file CRUD | Yes | Sign in with GitHub/Google |
 | `POST /api/v1/execute` + Judge0 CE | Yes | Self-hosted Judge0 |
 | Language sync CLI | Yes | — |
 | `/compiler` Monaco + Run + theme toggle | Yes | — |
 | Cloud save, auto-save, continue, project actions | Yes | — |
 | Multi-file projects + saved stdin | Yes | Judge0 multi-file runs (Run uses the entrypoint) |
 | Share links (`/s/[id]`) + fork | Yes | — |
-| Login/signup (httpOnly cookie session) + protected projects | Yes | OAuth |
+| Login/signup (httpOnly cookie session) + protected projects | Yes | Sign in with OAuth |
+| GitHub connect + repo import | Yes | Commit/push, create repo/branch, ZIP |
 | Execution log retention script | Yes | Background worker |
 
 ## Docs
@@ -29,7 +30,7 @@ See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) and [`docs/
 | Doc | Purpose |
 | --- | ------- |
 | [Implementation status](docs/IMPLEMENTATION_STATUS.md) | Exact inventory of what is built |
-| [Next steps](docs/NEXT_STEPS.md) | Ordered checklist (A→H) |
+| [Next steps](docs/NEXT_STEPS.md) | Ordered checklist (A→I) |
 | [Frontend structure](docs/FRONTEND_STRUCTURE.md) | Feature layout + import rules |
 | [Product vision](docs/PRODUCT_VISION.md) | Positioning |
 | [Feature spec](docs/FEATURE_SPEC.md) | P0–P2 scope |

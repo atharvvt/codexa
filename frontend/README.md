@@ -31,7 +31,7 @@ Requires the FastAPI backend on `http://localhost:8000` (or set `NEXT_PUBLIC_API
 | `/compiler/[projectId]` | Multi-file project: tabs + explorer (add, rename, delete, set entrypoint), per-file auto-save 1s after typing, saved stdin, Share (owner) or Copy to my projects. Run executes the entrypoint |
 | `/s/[projectId]` | Public share page: read-only editor, Run, Copy to my projects (sends signed-out users to `/login?next=…`) |
 | `/login`, `/signup` | Working against backend auth APIs; login honours `?next=` |
-| `/projects` | Protected; rename, public/private toggle, delete |
+| `/projects` | Protected; rename, public/private toggle, delete; Connect GitHub + Import from GitHub |
 | `/dashboard` | Protected; "Continue where you left off" card |
 
 ## Auth and browser storage

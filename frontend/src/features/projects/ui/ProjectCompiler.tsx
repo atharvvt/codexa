@@ -9,6 +9,7 @@ import { useProjectFiles, type SaveStatus } from "@/features/projects/applicatio
 import { lastProjectStorage } from "@/features/projects/data/lastProjectStorage";
 import type { Project } from "@/features/projects/domain/types";
 import { ForkButton } from "@/features/projects/ui/ForkButton";
+import { tabLabel } from "@/features/projects/domain/fileTree";
 import { ProjectExplorer } from "@/features/projects/ui/ProjectExplorer";
 import { ShareButton } from "@/features/projects/ui/ShareButton";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -102,10 +103,10 @@ function ProjectEditor({
       readOnly={!isOwner}
       projectId={project.id}
       rootName={project.name}
-      fileName={activeFile.file_name}
+      fileName={activeFile.file_path}
       tabs={workspace.files.map((f) => ({
         id: f.id,
-        label: f.file_name,
+        label: tabLabel(f, workspace.files),
         isEntry: f.is_entrypoint,
       }))}
       activeTabId={activeFile.id}

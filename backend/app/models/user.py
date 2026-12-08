@@ -35,3 +35,8 @@ class User(Base):
     )
 
     projects: Mapped[list["Project"]] = relationship(back_populates="owner")
+    github_connection: Mapped["GitHubConnection | None"] = relationship(
+        back_populates="user",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )

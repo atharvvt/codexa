@@ -58,6 +58,9 @@ class ProjectOut(BaseModel):
     description: str | None
     visibility: str
     stdin: str | None = None
+    github_owner: str | None = None
+    github_repo: str | None = None
+    github_branch: str | None = None
     created_at: datetime
     updated_at: datetime
     files: list[ProjectFileOut] = []
@@ -72,6 +75,9 @@ class ProjectSummary(BaseModel):
     name: str
     description: str | None
     visibility: str
+    github_owner: str | None = None
+    github_repo: str | None = None
+    github_branch: str | None = None
     created_at: datetime
     updated_at: datetime
 

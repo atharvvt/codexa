@@ -101,16 +101,25 @@ Completed:
 
 ---
 
-## Step H — Next up (Phase 3 and later)
+## Step H — Phase 3 GitHub (in progress)
+
+**Status: connect + import done (2026-12-08)**
+
+1. [x] Connect GitHub OAuth App on an existing CodeSpace account (`github_connections`, Fernet token encryption)
+2. [x] List accessible repos + import into a private multi-file project (`POST /github/import`)
+3. [ ] Commit / push with preview UI
+4. [ ] Sign in with GitHub (account create/link)
+5. [ ] Create branch / create repo / download ZIP
+6. [ ] Judge0 multi-file mode (language 89 zip) so imports across files run
+
+## Step I — Later
 
 | Order | Work |
 | ----- | ---- |
-| 1 | GitHub OAuth + import/commit (Phase 3) |
-| 2 | Judge0 multi-file mode (language 89 zip) so imports across files run |
-| 3 | Ads placements outside editor (Phase 4) |
-| 4 | Pro plans / usage_events |
-| 5 | Redis queue if sync Judge0 timeouts become a problem (move retention into a worker) |
-| 6 | S3 for large assets |
+| 1 | Ads placements outside editor (Phase 4) |
+| 2 | Pro plans / usage_events |
+| 3 | Redis queue if sync Judge0 timeouts become a problem (move retention into a worker) |
+| 4 | S3 for large assets |
 
 ---
 
@@ -124,7 +133,8 @@ A Frontend structure + shared API
         → E Auth pages
           → F Projects dashboard + auto-save      (done)
             → G Share links, multi-file, cookie auth (done)
-              → H GitHub / ads / Pro                 (next)
+              → H GitHub connect+import (done); commit next
+                → I Ads / Pro
 ```
 
 ---

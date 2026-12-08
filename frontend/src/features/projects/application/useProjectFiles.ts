@@ -103,20 +103,33 @@ export function useProjectFiles(project: Project, canEdit: boolean) {
   }
 
   async function addFile(name: string) {
-    const trimmed = name.trim();
+    const trimmed = name.trim().replace(/^\/+|\/+$/g, "");
     if (!trimmed) return;
+    const parts = trimmed.split("/").filter(Boolean);
+    const file_name = parts[parts.length - 1] ?? trimmed;
+    const file_path = parts.join("/");
     const next = await act(() =>
-      projectApi.addFile(project.id, { file_name: trimmed, file_path: trimmed }),
+      projectApi.addFile(project.id, { file_name, file_path }),
     );
-    const created = next?.files.find((f) => f.file_path === trimmed);
+    const created = next?.files.find((f) => f.file_path === file_path);
     if (created) setActiveId(created.id);
   }
 
   async function renameFile(fileId: string, name: string) {
-    const trimmed = name.trim();
+    const trimmed = name.trim().replace(/^\/+|\/+$/g, "");
     if (!trimmed) return;
+    const current = files.find((f) => f.id === fileId);
+    let file_path = trimmed.split("/").filter(Boolean).join("/");
+    let file_name = file_path.split("/").pop() ?? trimmed;
+    // Basename-only rename keeps the file in its current folder.
+    if (!trimmed.includes("/") && current) {
+      const parts = current.file_path.split("/").filter(Boolean);
+      parts[parts.length - 1] = trimmed;
+      file_path = parts.join("/");
+      file_name = trimmed;
+    }
     await act(() =>
-      projectApi.updateFile(project.id, fileId, { file_name: trimmed, file_path: trimmed }),
+      projectApi.updateFile(project.id, fileId, { file_name, file_path }),
     );
   }
 

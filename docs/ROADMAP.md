@@ -68,15 +68,17 @@ Goal: Anyone can open the site and run code without signup.
 
 ## Phase 3 — GitHub workspace
 
-**Status: not started** (`github_service.py` stub only)
+**Status: connect + import done (2026-12-08); commit/push next**
 
-- [ ] Import repositories
-- [ ] Browse repo files
+- [x] Connect GitHub (OAuth App) on an existing account
+- [x] Import repositories (list + import into private project)
+- [x] Browse repo files (via imported multi-file project editor)
 - [x] Multi-file editing (done in Phase 2 for cloud projects)
 - [ ] Judge0 multi-file runs (language 89 zip) so imports across files work
 - [ ] Commit + push / create branch
 - [ ] Create repo from project
 - [ ] Download ZIP
+- [ ] Sign in with GitHub (account create/link)
 
 ---
 

@@ -10,7 +10,6 @@ import {
   ENTRY_FILE_NAMES,
 } from "@/features/compiler/domain/defaults";
 import { readsStdin } from "@/features/compiler/domain/stdinHints";
-import { ActivityBar } from "@/features/compiler/ui/ActivityBar";
 import { CodeEditor } from "@/features/compiler/ui/CodeEditor";
 import { EditorTabs, type EditorTab } from "@/features/compiler/ui/EditorTabs";
 import { Explorer } from "@/features/compiler/ui/Explorer";
@@ -131,7 +130,6 @@ export function CompilerWorkspace({
   return (
     <div className="flex min-h-full flex-col md:h-full">
       <div className="flex min-h-0 flex-1">
-        <ActivityBar />
         {explorer ?? (
           <Explorer rootName={rootName} fileName={activeFile} footer={explorerFooter} />
         )}

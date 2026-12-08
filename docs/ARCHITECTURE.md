@@ -39,11 +39,11 @@
 | UI | Tailwind CSS + shadcn/ui | Consistent, fast to build |
 | Backend | Python + FastAPI | Execution proxy, projects API |
 | Database | PostgreSQL 15 + SQLAlchemy 2 + Alembic | Local Homebrew now; managed Postgres later |
-| Auth | FastAPI JWT + Argon2 in an httpOnly `codespace_session` cookie; GitHub/Google OAuth later | Sessions stay on the API; JS never sees the token |
+| Auth | FastAPI JWT + Argon2 in an httpOnly `codespace_session` cookie; GitHub **connect** OAuth App (not login yet) | Sessions stay on the API; JS never sees the token |
 | File storage | PostgreSQL `project_files` now; S3-compatible later | Metadata stays in Postgres |
 | Execution | Judge0 | Self-host or CE API |
 | Cache / queues | Redis later | Not in the MVP; add with async execution |
-| GitHub | GitHub App + OAuth | Least privilege |
+| GitHub | OAuth App connect + import now; App/commit later | Tokens encrypted at rest; never to browser |
 | Hosting | Vercel (frontend) + cloud VM/container (API + Judge0) | Split concerns |
 
 ## Run flow (click Run)
@@ -72,6 +72,13 @@ For multi-file projects, Run sends the **entrypoint file** only. Judge0's multi-
 
 Public projects are readable by anyone via `GET /projects/{id}`; the frontend renders them at `/s/{id}` with a read-only editor and Run. `POST /projects/{id}/fork` copies a readable project into a new private project for the signed-in user. Shared content and output render only as React text nodes (no `dangerouslySetInnerHTML`).
 
+## GitHub connect + import
+
+1. Signed-in user opens `/projects` and clicks **Connect GitHub** → top-level navigation to `GET /api/v1/github/connect?redirect=1` (session cookie sent; state cookie set on the API origin) → GitHub authorize.
+2. GitHub redirects to `GET /api/v1/github/callback`; API validates state, exchanges code, Fernet-encrypts the token into `github_connections`, redirects to `/projects?github=connected`.
+3. **Import from GitHub** lists `/user/repos`, then `POST /github/import` creates a private `projects` row plus bulk `project_files` (size/count limits). Remote metadata is stored on the project for a later commit slice.
+4. Commit/push and Sign in with GitHub are not implemented yet.
+
 ## Security baseline
 
 | Control | Requirement |
@@ -98,9 +105,13 @@ Public projects are readable by anyone via `GET /projects/{id}`; the frontend re
 | `DELETE` | `/api/v1/projects/{id}` | Delete project |
 | `POST` | `/api/v1/projects/{id}/fork` | Copy a public/own project into my projects (sharing = making a project public) |
 | `POST` | `/api/v1/users/logout` | Clear the session cookie |
-| `GET` | `/api/v1/github/repos` | List importable repos (Phase 3) |
-| `POST` | `/api/v1/github/import` | Import repo/files (Phase 3) |
-| `POST` | `/api/v1/github/commit` | Commit & push (Phase 3) |
+| `GET` | `/api/v1/github/status` | Connection status (no tokens) |
+| `GET` | `/api/v1/github/connect` | Start OAuth (`?redirect=1` for browsers) |
+| `GET` | `/api/v1/github/callback` | OAuth callback → frontend redirect |
+| `DELETE` | `/api/v1/github/connection` | Disconnect |
+| `GET` | `/api/v1/github/repos` | List importable repos |
+| `POST` | `/api/v1/github/import` | Import repo/path into a project |
+| `POST` | `/api/v1/github/commit` | Commit & push (not built yet) |
 
 Exact paths may live under Next.js route handlers that proxy to FastAPI, or FastAPI may be the sole API — decide at scaffolding time.
 

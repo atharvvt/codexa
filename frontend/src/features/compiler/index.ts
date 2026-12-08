@@ -1,3 +1,4 @@
+export { ActivityBar } from "@/features/compiler/ui/ActivityBar";
 export { CompilerWorkspace } from "@/features/compiler/ui/CompilerWorkspace";
 export type { EditorState } from "@/features/compiler/ui/CompilerWorkspace";
 export type { WorkspaceStatus } from "@/features/compiler/ui/StatusBar";

@@ -42,5 +42,17 @@ class Settings(BaseSettings):
     execution_retention_days: int = 30
     execution_ip_hash_retention_hours: int = 24
 
+    # Phase 3 — GitHub OAuth App (server only). Tokens encrypted at rest with Fernet.
+    github_client_id: str | None = None
+    github_client_secret: str | None = None
+    github_oauth_redirect_uri: str = "http://localhost:8000/api/v1/github/callback"
+    github_token_encryption_key: str | None = None
+    github_oauth_scopes: str = "read:user repo"
+    frontend_base_url: str = "http://localhost:3000"
+
+    github_import_max_files: int = 80
+    github_import_max_file_bytes: int = 512 * 1024
+    github_import_max_total_bytes: int = 2 * 1024 * 1024
+
 
 settings = Settings()

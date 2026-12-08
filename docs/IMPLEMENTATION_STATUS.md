@@ -1,6 +1,6 @@
 # CodeSpace — Implementation Status
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 This is the ground truth for what exists in the repo **right now**. Read this before starting new work so nothing done in the background is missed.
 
@@ -13,7 +13,7 @@ This is the ground truth for what exists in the repo **right now**. Read this be
 | Phase 0 — Foundation | **Done** |
 | Phase 1 — Working compiler (Monaco + Judge0 Run) | **Done** (theme toggle, responsive layout) |
 | Phase 2 — Accounts / cloud UX | **Done**: cloud save, share links + fork, multi-file projects, stdin per project, httpOnly cookie sessions, execution-log retention |
-| Phase 3 — GitHub workspace | Placeholder only |
+| Phase 3 — GitHub workspace | **Connect + import done** (OAuth App on existing accounts); commit/push and Sign in with GitHub later |
 | Phase 4 — Monetization | Docs only |
 | Phase 5 — Advanced | Not started |
 
@@ -27,7 +27,7 @@ This is the ground truth for what exists in the repo **right now**. Read this be
 | Editor | Monaco | Wired on `/compiler` |
 | Backend | Python + FastAPI | Health, auth, projects, execute |
 | Database | PostgreSQL 15 (Homebrew local) | Live: `compiler_platform` |
-| ORM / migrations | SQLAlchemy 2 + Alembic + psycopg 3 | Applied through `d4a7b2e9c1f3` (`projects.stdin`) |
+| ORM / migrations | SQLAlchemy 2 + Alembic + psycopg 3 | Applied through `e5b8c3f0a2d1` (`github_connections`, project `github_*`) |
 | Auth (API) | Email/password + Argon2 + JWT in an httpOnly `codespace_session` cookie (Bearer header still accepted) | Working |
 | Execution | Judge0 public CE | `POST /api/v1/execute` live |
 | Object storage | S3 later | Source in Postgres |
@@ -66,7 +66,20 @@ cd backend && source .venv/bin/activate && python -m app.scripts.sync_languages
 | GET | `/api/v1/users/me` | Cookie first, then Bearer |
 | CRUD | `/api/v1/projects` (+ files) | Ownership checks; `PATCH` accepts `stdin` (≤ 16000 chars) |
 | POST | `/api/v1/projects/{id}/fork` | Signed in; copies a readable project (files + stdin) into a new private project |
+| GET | `/api/v1/github/status` | Connected login + whether OAuth env is configured (never returns tokens) |
+| GET | `/api/v1/github/connect` | Sets `github_oauth_state` cookie; `?redirect=1` redirects to GitHub (prefer this from the browser) |
+| GET | `/api/v1/github/callback` | Public; exchanges code, upserts `github_connections`, redirects to `/projects?github=…` |
+| DELETE | `/api/v1/github/connection` | Disconnect |
+| GET | `/api/v1/github/repos` | List accessible repos for the connected account |
+| POST | `/api/v1/github/import` | Import owner/repo[/path] into a new private project (bulk files; limits apply) |
 | GET | `/api/v1/executions` | Authenticated history |
+
+### GitHub (Phase 3 slice)
+
+- OAuth App only (not Sign in with GitHub). Email/password remains the CodeSpace login.
+- Tokens Fernet-encrypted with `GITHUB_TOKEN_ENCRYPTION_KEY`; never sent to the browser.
+- Import limits: 80 files, 512 KiB/file, 2 MiB total; skips binaries and bulky dirs (`node_modules`, `.git`, …).
+- Projects may store `github_owner` / `github_repo` / `github_branch` for a later commit slice.
 
 ### Session cookie
 
@@ -81,7 +94,8 @@ cd backend && source .venv/bin/activate && python -m app.scripts.sync_languages
 - Self-hosted Judge0 Docker Compose
 - Redis queue / workers (retention runs as a cron script for now)
 - Judge0 multi-file mode (Run executes only the entrypoint file)
-- GitHub OAuth, subscriptions
+- GitHub commit/push, create branch/repo, ZIP download, Sign in with GitHub
+- Subscriptions
 
 ---
 
@@ -90,7 +104,7 @@ cd backend && source .venv/bin/activate && python -m app.scripts.sync_languages
 ```text
 src/app/(marketing|auth|app)/   routes
 src/shared/api|ui|config         HTTP + primitives
-src/features/auth|compiler|projects|dashboard
+src/features/auth|compiler|projects|github|dashboard
 ```
 
 | Route | Status |
@@ -100,7 +114,7 @@ src/features/auth|compiler|projects|dashboard
 | `/compiler/[projectId]` | Multi-file project: tabs + project explorer (add, rename, delete, set entrypoint), per-file auto-save 1s after typing stops, stdin saved with the project, **Share** button (owner) or **Copy to my projects** (others). Run always executes the entrypoint file |
 | `/s/[projectId]` | Public share page with a minimal header: read-only editor, all files, saved stdin (editable locally), Run, **Copy to my projects** (signed-out users go to `/login?next=/s/{id}`). Private/missing → "This project is private or doesn't exist." |
 | `/login`, `/signup` | Working |
-| `/projects` | Protected list with rename, public/private toggle, delete (with confirm) |
+| `/projects` | Protected list with rename, public/private toggle, delete; **Connect GitHub** / **Import from GitHub** panel |
 | `/dashboard` | Protected; "Continue where you left off" card for the most recently updated project |
 
 ### Frontend pieces by feature
@@ -112,6 +126,7 @@ src/features/auth|compiler|projects|dashboard
 | `auth` forms | Errors render inline (no uncaught rejection); `PasswordInput` has a show/hide toggle; login honours `?next=` (same-origin paths only) |
 | `shared` | `theme/ThemeProvider` (app-wide dark/light), `ui/ThemeToggle`, `Logo`, `NavTabs`, `PageContainer` |
 | `projects` | `ui/PlaygroundCompiler`, `ProjectCompiler`, `ProjectExplorer`, `ShareButton`, `ForkButton`, `SharedProjectView`, `SaveProjectButton`, `ContinueProjectLink`, `ProjectList`, `ProjectCard`; `application/useProjectFiles` (per-file + stdin debounced saves, flush on unmount, structural file actions), `useProjectDetail`, `useCreateProject`, `useUpdateProject`, `useProjectList` |
+| `github` | `data/githubApi`, `application/useGitHubStatus`, `useGitHubRepos`, `ui/ConnectGitHubButton` (top-level redirect to `/github/connect?redirect=1`), `ui/ImportRepoPanel` |
 | `auth` | `AuthProvider` (session from `GET /users/me`; no token in JS), `AuthNav` (header shows user + logout or sign-in links) |
 | `dashboard` | `DashboardHome` |
 
@@ -131,6 +146,8 @@ src/features/auth|compiler|projects|dashboard
 - Stdin matrix: Python, JavaScript, Java, C, C++, Go all read stdin and complete.
 - Browser: signup → save → add `utils.py` → edit both → switch tabs → Run with saved stdin → reload keeps files and stdin; Share makes the project public and copies the link; signed-out `/s/{id}` is read-only with Run; fork redirects to `/login?next=…` and back; mobile (390px) has no horizontal overflow.
 - `tsc --noEmit` and `eslint .` clean.
+
+**Verified (Phase 3 connect+import, 2026-12-08):** Migration `e5b8c3f0a2d1`; GitHub status/connect/callback/repos/import routes registered; tokens absent from status JSON; invalid callback state redirects with `github=error`; connect without OAuth env → 503. Full browser OAuth requires a GitHub OAuth App in `.env`. `tsc --noEmit` and `eslint .` clean.
 
 ---
 

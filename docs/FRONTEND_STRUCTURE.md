@@ -105,6 +105,15 @@ frontend/src/
       ui/RunButton.tsx
       index.ts
 
+    github/
+      domain/types.ts
+      data/githubApi.ts
+      application/useGitHubStatus.ts
+      application/useGitHubRepos.ts
+      ui/ConnectGitHubButton.tsx
+      ui/ImportRepoPanel.tsx
+      index.ts
+
     dashboard/
       domain/types.ts
       data/dashboardApi.ts

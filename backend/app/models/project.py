@@ -43,6 +43,9 @@ class Project(Base):
     name: Mapped[str] = mapped_column(String(150), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
     stdin: Mapped[str | None] = mapped_column(Text)
+    github_owner: Mapped[str | None] = mapped_column(String(100))
+    github_repo: Mapped[str | None] = mapped_column(String(200))
+    github_branch: Mapped[str | None] = mapped_column(String(255))
     visibility: Mapped[str] = mapped_column(
         String(20), nullable=False, server_default=text("'private'")
     )

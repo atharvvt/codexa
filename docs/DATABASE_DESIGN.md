@@ -10,11 +10,13 @@ ORM: SQLAlchemy 2. Migrations: Alembic. Driver: psycopg 3. Application role: `co
 | ----- | ------- |
 | `users` | Accounts. Argon2 `password_hash`, nullable for future OAuth-only users |
 | `languages` | Platform `id` + `slug`; `judge0_language_id` is a provider mapping |
-| `projects` | Owner, default language, `private` or `public`, nullable `stdin` text (≤ 16000 chars via API; migration `d4a7b2e9c1f3`) |
+| `projects` | Owner, default language, `private` or `public`, nullable `stdin` text (≤ 16000 chars via API; migration `d4a7b2e9c1f3`); optional `github_owner` / `github_repo` / `github_branch` after import |
 | `project_files` | Path and source content. Unique `(project_id, file_path)` |
 | `executions` | Run history + `source_snapshot` JSONB. `user_id` nullable (Option A) |
 
-Later, not created yet: `github_connections`, `subscriptions`, `usage_events`.
+| `github_connections` | One OAuth connection per user; Fernet-encrypted access token (never returned by the API) |
+
+Later, not created yet: `subscriptions`, `usage_events`.
 
 ## Relationships
 
@@ -75,8 +77,9 @@ Run it daily from cron or launchd (see `backend/README.md`). It moves into a wor
 | `b7e1a2c4d9f0` | Seed MVP languages |
 | `c3f8e9a1b2d4` | Nullable `executions.user_id` + `ip_hash` (anonymous runs) |
 | `d4a7b2e9c1f3` | `projects.stdin` |
+| `e5b8c3f0a2d1` | `github_connections` + `projects.github_owner|repo|branch` |
 
 ## Follow-ups
 
 - Guest sessions if anonymous history across visits is needed later.
-- Encrypt GitHub tokens outside this schema when Phase 3 starts.
+- GitHub tokens are Fernet-encrypted in `github_connections.access_token_encrypted` (not plaintext in the DB).

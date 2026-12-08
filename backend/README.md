@@ -21,6 +21,21 @@ API docs: http://localhost:8000/docs
 - The cookie is `SameSite=Lax`. Set `COOKIE_SECURE=true` in production (HTTPS only).
 - A `Authorization: Bearer <jwt>` header still works for scripts and API clients. The cookie wins when both are sent.
 
+## GitHub OAuth (connect + import)
+
+1. Create an OAuth App at https://github.com/settings/developers  
+   - Homepage: `http://localhost:3000`  
+   - Callback: `http://localhost:8000/api/v1/github/callback` (must match `GITHUB_OAUTH_REDIRECT_URI`)
+2. Put `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and a Fernet key in `.env`:
+
+```bash
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+
+3. Restart uvicorn. On `/projects`, use **Connect GitHub** (browser hits `/api/v1/github/connect?redirect=1`), then **Import from GitHub**.
+
+Access tokens are Fernet-encrypted in `github_connections` and never returned by the API.
+
 ## Scripts
 
 | Command | Purpose |

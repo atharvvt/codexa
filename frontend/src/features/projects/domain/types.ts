@@ -19,6 +19,9 @@ export type Project = {
   description: string | null;
   visibility: Visibility;
   stdin: string | null;
+  github_owner: string | null;
+  github_repo: string | null;
+  github_branch: string | null;
   created_at: string;
   updated_at: string;
   files: ProjectFile[];
