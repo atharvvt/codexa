@@ -14,7 +14,7 @@ This is the ground truth for what exists in the repo **right now**. Read this be
 | Phase 1 — Working compiler (Monaco + Judge0 Run) | **Done** (theme toggle, responsive layout) |
 | Phase 2 — Accounts / cloud UX | **Done**: cloud save, share links + fork, multi-file projects, stdin per project, httpOnly cookie sessions, execution-log retention |
 | Phase 3 — GitHub workspace | **Done** (connect, import, commit/push, branch, create repo, ZIP, Sign in with GitHub, Judge0 multi-file Run) |
-| Phase 4 — Monetization | Docs only |
+| Phase 4 — Monetization | SEO language pages + ad banner placeholders shipped; live AdSense pending; Pro / usage limits deferred |
 | Phase 5 — Advanced | Not started |
 
 ---
@@ -98,10 +98,11 @@ cd backend && source .venv/bin/activate && python -m app.scripts.sync_languages
 
 ### Not implemented yet
 
-- Self-hosted Judge0 Docker Compose
+- Self-hosted Judge0 Docker Compose + curated package allowlists per language (see `NEXT_STEPS.md` Step J)
 - Redis queue / workers (retention runs as a cron script for now)
 - Full build systems in multi-file Run (CMake, Maven, npm install); Go multi-module / binary assets
 - Google OAuth, subscriptions
+- Live AdSense (slots exist; publisher IDs after deploy)
 
 ---
 
@@ -110,13 +111,14 @@ cd backend && source .venv/bin/activate && python -m app.scripts.sync_languages
 ```text
 src/app/(marketing|auth|app)/   routes
 src/shared/api|ui|config         HTTP + primitives
-src/features/auth|compiler|projects|github|dashboard
+src/features/auth|compiler|projects|github|dashboard|marketing
 ```
 
 | Route | Status |
 | ----- | ------ |
-| `/` | Landing |
-| `/compiler` | Anonymous playground: Monaco, language select, stdin, Run, theme toggle. Signed-in users get **Save** (creates a project) and a **Continue** link to the last opened project |
+| `/` | Landing with language grid + ad placeholder; marketing layout footer links |
+| `/python` … `/go` | SEO language landings (unique meta, FAQ, CTA → `/compiler?lang=`) |
+| `/compiler` | Anonymous playground; optional `?lang=` for MVP slugs. Signed-in users get **Save** + **Continue**. App chrome ad strip above workspace (not inside editor) |
 | `/compiler/[projectId]` | Multi-file project: tabs + project explorer (add, rename, delete, set entrypoint), per-file auto-save 1s after typing stops, stdin saved with the project, **Share** button (owner) or **Copy to my projects** (others). Run sends all files when 2+ exist (Judge0 language 89) |
 | `/s/[projectId]` | Public share page with a minimal header: read-only editor, all files, saved stdin (editable locally), Run, **Copy to my projects** (signed-out users go to `/login?next=/s/{id}`). Private/missing → "This project is private or doesn't exist." |
 | `/login`, `/signup` | Working |
@@ -134,7 +136,8 @@ src/features/auth|compiler|projects|github|dashboard
 | `projects` | `ui/PlaygroundCompiler`, `ProjectCompiler`, `ProjectExplorer`, `ShareButton`, `ForkButton`, `SharedProjectView`, `SaveProjectButton`, `ContinueProjectLink`, `ProjectList`, `ProjectCard`; `application/useProjectFiles` (per-file + stdin debounced saves, flush on unmount, structural file actions), `useProjectDetail`, `useCreateProject`, `useUpdateProject`, `useProjectList` |
 | `github` | `data/githubApi`, `useGitHubStatus`, `useGitHubRepos`, `ConnectGitHubButton`, `ImportRepoPanel`, `GitHubCommitPanel`, `CreateRepoButton`; auth forms use `GitHubAuthButton` → `/github/login?redirect=1` |
 | `auth` | `AuthProvider` (session from `GET /users/me`; no token in JS), `AuthNav` (header shows user + logout or sign-in links) |
-| `dashboard` | `DashboardHome` |
+| `dashboard` | `DashboardHome` (+ ad placeholder under header) |
+| `marketing` | `domain/languageLandings`, `ui/LanguageLandingPage`; `shared/ui/AdBanner`; `app/sitemap.ts`, `app/robots.ts` |
 
 ### Browser storage keys
 
@@ -158,6 +161,8 @@ src/features/auth|compiler|projects|github|dashboard
 **Verified (Phase 3 GitHub finish, 2026-12-08):** Migration `f6c9d1e2a3b4`; routes for login, changes, commit, branch, create-repo, zip registered in OpenAPI; `tsc --noEmit` and `eslint .` clean. End-to-end commit/create-repo needs a live GitHub OAuth token with `repo` (+ `user:email` after re-connect).
 
 **Verified (Judge0 multi-file Run, 2026-12-08):** CE lists language 89; Python/JS/C two-file zips complete via Judge0; `POST /execute` with `files` returns multi-file stdout; path traversal rejected; single-file execute unchanged; `tsc --noEmit` and `eslint .` clean.
+
+**Verified (Phase 4 SEO + ad slots, 2026-12-09):** Language landings + homepage grid + `AdBanner` placeholders; `/compiler?lang=` wired; `sitemap.ts` / `robots.ts` / `metadataBase`; `tsc --noEmit` and `eslint .` clean. Live AdSense still needs publisher env vars after deploy.
 
 ---
 

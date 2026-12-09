@@ -15,7 +15,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CodeSpace",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  title: {
+    default: "CodeSpace",
+    template: "%s",
+  },
   description: "Multi-language developer playground with cloud save and GitHub workspace.",
 };
 

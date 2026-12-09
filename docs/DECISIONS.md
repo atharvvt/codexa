@@ -30,5 +30,7 @@ Use this file to record product/architecture choices as you make them.
 | 2026-12-08 | GitHub commit strategy | Git Data API (blobs → tree with `base_tree` → commit → update ref); delete remote text paths missing locally | Contents API too weak for multi-file workspace commits |
 | 2026-12-08 | Sign in with GitHub | Same OAuth App; intent cookie `login` vs `connect`; link/create user via `github_user_id` + email | Scopes `read:user user:email repo`. Password login still available for accounts with a password |
 | 2026-12-08 | Judge0 multi-file | Language 89 when client sends 2+ files; generated compile/run scripts per slug | Single-file / playground still uses mapped language IDs. Client sends in-memory files (unsaved edits). Limits: no CMake/Maven/npm; Go same-package; no binaries |
+| 2026-12-09 | Phase 4 monetization | Banner ads outside editor + SEO language pages; no usage-limit monetization; Pro deferred | Free Run UX stays ungated. Details and build/deploy/ads steps in `MONETIZATION.md` |
+| 2026-12-09 | Curated Run libraries | Self-hosted Judge0 Docker image with fixed allowlists per language; no per-run pip/npm | Package lists and Step J in `NEXT_STEPS.md`. Public CE cannot host custom packages. |
 
-Production database host (Neon, RDS, DigitalOcean, or other managed PostgreSQL) is still open. Redis stays out until execution needs a queue. Production Judge0 should be self-hosted or a controlled CE instance — re-run language sync after switching.
+Production database host (Neon, RDS, DigitalOcean, or other managed PostgreSQL) is still open. Redis stays out until execution needs a queue. Production Judge0 should be self-hosted with curated packages (Step J) — re-run language sync after switching.

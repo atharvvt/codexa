@@ -1,6 +1,6 @@
 # CodeSpace — Next Steps (detailed)
 
-Last updated: 2026-12-07
+Last updated: 2026-12-09 (Step J curated Judge0 packages)
 
 Use this as the execution checklist after Phase 0. Each step assumes the previous one is done. Keep `IMPLEMENTATION_STATUS.md` updated when a step lands.
 
@@ -112,14 +112,138 @@ Completed:
 5. [x] Create branch / create repo / download ZIP
 6. [x] Judge0 multi-file mode (language 89 zip + compile/run scripts) when Run sends 2+ files
 
-## Step I — Later
+## Step I — Phase 4 growth / ads
 
 | Order | Work |
 | ----- | ---- |
-| 1 | Ads placements outside editor (Phase 4) |
-| 2 | Pro plans / usage_events |
-| 3 | Redis queue if sync Judge0 timeouts become a problem (move retention into a worker) |
-| 4 | S3 for large assets |
+| 1 | [x] SEO language pages (6 MVP slugs + sitemap; see `MONETIZATION.md`) |
+| 2 | [x] Banner slots outside editor (homepage / language pages / app chrome / dashboard) |
+| 3 | AdSense (or equivalent) after public deploy + env publisher IDs |
+| Later | Pro plans / `usage_events` (deferred; no usage-limit monetization) |
+| Later | Redis queue if sync Judge0 timeouts become a problem |
+| Later | S3 for large assets |
+
+## Step J — Self-hosted Judge0 Docker + curated packages
+
+**Status: planned (not implemented).** Public CE (`ce.judge0.com`) cannot install per-user `pip`/`npm` packages. Curated libraries require a **self-hosted Judge0** image with packages **baked in** (Programiz-style allowlist: clear error naming what’s available).
+
+### Implementation outline
+
+1. Add `docker/` (or `infra/judge0/`) Compose stack for Judge0 server + workers + Redis/db as required by upstream.
+2. Custom compilers / Judge0 image: install curated packages into the **same interpreters** Judge0’s language configs use (not a random system Python).
+3. Point CodeSpace `JUDGE0_BASE_URL` (+ auth) at that host; run `python -m app.scripts.sync_languages`.
+4. Document allowlists on SEO language pages + show a friendly message when stderr is `ModuleNotFoundError` / equivalent.
+5. **Do not** accept arbitrary `requirements.txt` / `package.json` installs at Run time (security + cold-start); only image rebuilds add packages.
+
+### Curated package allowlists (MVP targets)
+
+Plus each language’s **standard library**. Keep the set small; grow only with intentional image rebuilds.
+
+#### Python (`python`)
+
+Inspired by common online playgrounds (e.g. Programiz). Install via `pip` into Judge0’s Python:
+
+| Package | Notes |
+| ------- | ----- |
+| `numpy` | Arrays / numerics |
+| `pandas` | Tables |
+| `scipy` | Scientific |
+| `scikit-learn` | ML basics (`sklearn`) |
+| `matplotlib` | Plotting |
+| `seaborn` | Statistical plots |
+| `pillow` | Images (`PIL`) |
+| `requests` | HTTP client |
+| `beautifulsoup4` + `soupsieve` + `lxml` | HTML/XML parsing |
+| `openpyxl` + `et-xmlfile` + `xlrd` | Excel |
+| `pyyaml` | YAML |
+| `sympy` | Symbolic math |
+| `networkx` | Graphs |
+| `plotly` | Interactive plots (if sandbox can render/export) |
+| `jinja2` + `markupsafe` | Templating |
+| `rich` | Terminal formatting |
+| `tabulate` | Tables as text |
+| `tqdm` | Progress bars |
+| `termcolor` | Colored text |
+| `pytz` | Time zones |
+| `statsmodels` | Stats models |
+| `imbalanced-learn` | Imbalanced datasets |
+| `sklearn-compat` | Only if required by pinned `scikit-learn` stack |
+
+Optional later: `flask` (no long-running servers—scripts only).
+
+#### JavaScript (`javascript`)
+
+Global or shared `NODE_PATH` / preinstalled modules in the image (not per-run `npm install`):
+
+| Package | Notes |
+| ------- | ----- |
+| `lodash` | Utilities |
+| `underscore` | Utilities (optional if lodash covers needs) |
+| `axios` | HTTP |
+| `uuid` | IDs |
+| `dayjs` | Dates |
+| `mathjs` | Math |
+| `cheerio` | HTML parse (server-like) |
+| `csv-parse` / `csv-stringify` | CSV |
+| `js-yaml` | YAML |
+
+Stdlib + built-ins remain primary. No full `npm install` from user manifests.
+
+#### Java (`java`)
+
+JARs on a fixed classpath used by compile/run (or fat libs in the image):
+
+| Library | Notes |
+| ------- | ----- |
+| Gson or Jackson | JSON |
+| Apache Commons Lang | Utilities |
+| Apache Commons CSV | CSV |
+| Apache Commons IO | IO helpers |
+| OpenCSV | CSV (alternative) |
+| JUnit (optional) | Only if we expose a test mode later |
+
+No Maven/Gradle resolution at Run time.
+
+#### C (`c`)
+
+System / apt packages linked in the curated image; expose via normal `#include` + link flags in compile script if needed:
+
+| Library | Notes |
+| ------- | ----- |
+| glibc (default) | Always |
+| `libm` | Math (`-lm`) |
+| `libpthread` | Threads if we allow (`-pthread`) |
+| SQLite (`libsqlite3-dev`) | Optional embedded DB |
+| zlib (`zlib1g-dev`) | Compression |
+
+Keep link flags documented; multi-file `compile` script may need `-lm` by default.
+
+#### C++ (`cpp`)
+
+| Library | Notes |
+| ------- | ----- |
+| libstdc++ / libc++ | Default toolchain |
+| `libm` | Math |
+| `pthread` | Threads if allowed |
+| nlohmann/json (header or packaged) | JSON |
+| SQLite + zlib | Same as C (optional) |
+
+No Boost-everything by default (image size); add Boost selectively later if needed.
+
+#### Go (`go`)
+
+Prefer **standard library only** for MVP. Curated extras are awkward (module cache / `GOPROXY`); if added later, vendor into the image:
+
+| Package | Notes |
+| ------- | ----- |
+| *(stdlib)* | `fmt`, `net/http`, `encoding/json`, etc. |
+| Later optional | A tiny allowlist vendored under a fixed module path—only if demand justifies image complexity |
+
+Document clearly: multi-module / arbitrary `go get` is out of scope.
+
+### UX when a package is missing
+
+Match playground UX (Programiz-style): stderr / UI should say the module isn’t available and list the curated set for that language (plus stdlib)—not a raw unexplained `ModuleNotFoundError` alone.
 
 ---
 
@@ -134,14 +258,15 @@ A Frontend structure + shared API
           → F Projects dashboard + auto-save      (done)
             → G Share links, multi-file, cookie auth (done)
               → H GitHub workspace + Judge0 multi-file (done)
-                → I Ads / Pro
+                → I SEO language pages → ads outside editor (Pro deferred)
+                  → J Self-hosted Judge0 Docker + curated packages per language
 ```
 
 ---
 
 ## Still open (non-blocking for Run)
 
-1. Production Judge0 host (re-run `python -m app.scripts.sync_languages` after switching).
+1. Production / self-hosted Judge0 host + curated packages (Step J); re-run `python -m app.scripts.sync_languages` after switching.
 2. Brand name / audience confirmation.
 3. Production Postgres host.
 

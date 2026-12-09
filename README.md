@@ -4,7 +4,7 @@ Multi-language online developer playground: run code in the browser, save to the
 
 ## Status (2026-12-08)
 
-**Phases 1–3 are done locally.** Anyone can run code on `/compiler` without signing up. Signed-in users can save multi-file projects (Run includes all files via Judge0 language 89), share `/s/[id]`, Sign in / Connect with GitHub, import repos, commit/push with preview, create branches/repos, and download ZIPs. Sessions use an httpOnly cookie. Next: monetization (Phase 4).
+**Phases 1–3 are done locally; Phase 4 SEO + ad slots are in.** Anyone can run code on `/compiler` (optional `?lang=`) without signing up. Language landings live at `/python`, `/javascript`, `/java`, `/c`, `/cpp`, `/go`. Banner placeholders sit outside the editor (homepage, language pages, app chrome, dashboard). Signed-in users get cloud projects + GitHub workspace. Next: public deploy + AdSense IDs; then self-hosted Judge0 Docker with curated packages per language (`NEXT_STEPS.md` Step J). Pro deferred.
 
 See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) and [`docs/NEXT_STEPS.md`](docs/NEXT_STEPS.md).
 

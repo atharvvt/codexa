@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, FileCode, Plus } from "lucide-react";
 import { useCurrentUser } from "@/features/auth";
 import { useProjectList } from "@/features/projects";
+import { AdBanner } from "@/shared/ui/AdBanner";
 import { Button } from "@/shared/ui/Button";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -28,6 +29,8 @@ export function DashboardHome() {
           </Link>
         }
       />
+
+      <AdBanner slot="dashboard" />
 
       {isLoading ? <Spinner /> : null}
 

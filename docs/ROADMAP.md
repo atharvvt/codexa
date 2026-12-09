@@ -85,14 +85,24 @@ Goal: Anyone can open the site and run code without signup.
 
 ## Phase 4 — Monetization and growth
 
-**Status: docs only**
+**Status: SEO + banner slots shipped (2026-12-09); live AdSense pending publisher IDs**
 
-- [ ] Non-intrusive AdSense (never in editor / Run / output)
-- [ ] SEO language pages
-- [ ] Usage limits
-- [ ] Pro subscription + `subscriptions` / `usage_events` tables
+- [x] SEO language pages (`/python`, `/cpp`, … + sitemap/robots + `/compiler?lang=`)
+- [x] Banner ad placeholders outside editor (homepage, language pages, app chrome, dashboard; never Monaco / Run / output)
+- [ ] AdSense (or equivalent) after public deploy + `NEXT_PUBLIC_ADSENSE_*`
+- Deferred: usage / daily execution limits (rejected for free editor UX)
+- Deferred: Pro subscription + `subscriptions` / `usage_events` tables
 
 ---
+
+## Phase 4b / infra — Self-hosted Judge0 + curated packages
+
+**Status: planned in `NEXT_STEPS.md` Step J**
+
+- [ ] Docker Compose self-hosted Judge0 (leave public CE)
+- [ ] Custom image with curated allowlists per language (Python/JS/Java/C/C++/Go)
+- [ ] Sync languages + document packages on SEO pages / missing-module UX
+- [ ] No per-run `pip`/`npm` install from user manifests
 
 ## Phase 5 — Advanced capabilities
 
